@@ -1,0 +1,4 @@
+# Actualizaciones del launcher LarpCity.
+# Generado por PUBLICAR-ACTUALIZACION.ps1 el 2026-12-15 23:03:07.
+# El launcher lee la primera linea que no empieza por #.
+https://raw.githubusercontent.com/emilianochiny/larpcity-launcher/refs/heads/main/update.json
