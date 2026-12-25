@@ -1,4 +1,4 @@
-﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.4
+﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.5
 =======================================
 
 Launcher para LarpCity v1.3.x (probado con 1.3.0 y 1.3.1) y GTA 6 con VODKA.
@@ -176,7 +176,10 @@ BOTONES Y PÁGINAS
   crashes.log ni historial-sesiones.csv.
 - Ajustes: abre el panel gráfico (DLSS, FSR o DittoSR, calidad y frames
   extra) y settings.ini. Solo guarda con el juego cerrado y hace backup.
-- Partidas: abre Saves, Backups, el backup completo y el historial.
+- Partidas: abre Saves y Backups, crea el backup completo y tiene
+  "Traer partidas": elegí una instalación anterior o una carpeta saves.
+  Antes de copiar, respalda los saves actuales en
+  backups\saves-before-import-FECHA. No borra la instalación anterior.
 - Mods: abre Larp\mods (útil para actualizar WorldSmith y otros mods).
 - Sistema: hardware, versiones, buscar actualización, "Ver novedades",
   carpeta de diagnósticos e Idioma (Español / English).
@@ -210,7 +213,9 @@ GTA 6 Y VODKA
   baja con el script oficial de VODKA y deja registro en logs.
 
 SEGURIDAD
-- El launcher no toca saves ni caché.
+- El launcher no toca saves ni caché automáticamente. "Traer partidas" es
+  la única acción que copia saves y siempre pide confirmación y hace un
+  backup previo de los saves que ya existan.
 - Solo escribe: settings.ini (botón Gráficos, con backup en
   backups\graphics-FECHA), game-dir.txt (BROWSE, con backup),
   historial-sesiones.csv, backups, diagnosticos y, al actualizarse,
@@ -259,6 +264,9 @@ VERSIÓN
   animado en la barra lateral. Evita animaciones en sesiones de
   Escritorio remoto.
 - Incluye auto-actualización con firma SHA256 y backup previo.
+- Novedad v1.9.5: botón "Traer partidas" en Partidas. Detecta
+  data\<ID>\saves de otra instalación o una carpeta saves elegida, respalda
+  el destino y copia los saves al launcher nuevo sin borrar el origen.
 - Novedad v1.9.3: launcher bilingüe Español/English. La primera vez usa
   el idioma de Windows (español si está en español; si no, inglés) y se
   cambia en Sistema › Idioma / Language (Español / English). El cambio

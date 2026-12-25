@@ -1,16 +1,22 @@
 ﻿# VODKA/LARP Launcher - launcher para LarpCity v1.3.x (AMD/NVIDIA), con modo VODKA para GTA 6.
 # Se actualiza solo: reemplaza unicamente archivos del launcher, con firma SHA256 y backup.
-# No toca saves, cache, settings.ini ni la carpeta del juego.
+# No toca saves, cache, settings.ini ni la carpeta del juego salvo que confirmes
+# explicitamente "Traer partidas", que copia saves con backup previo.
 # El panel Graficos escribe unicamente lo que guardes, con backup de settings.ini.
 # El modo VODKA lanza GTA 6 con vodka.exe y actualiza VODKA desde GitHub con backup.
 # Cierra esta ventana y el juego sigue; el proceso del juego es independiente.
 
 param([switch]$Historial, [switch]$Diagnostico, [switch]$Graficos, [switch]$SinIntro, [switch]$SinNovedades)
 
-$script:LauncherVersion = '1.9.4'
+$script:LauncherVersion = '1.9.5'
 
 # Novedades que se muestran una vez al estrenar una version del launcher.
 $script:LauncherNovedades = [ordered]@{
+    '1.9.5' = @(
+        'Nueva acción "Traer partidas" en Partidas: elegís otra instalación y copia tus saves al launcher nuevo.',
+        'Antes de copiar, guarda un backup completo de los saves que ya tenga esta instalación. No borra la instalación anterior.',
+        'El launcher usa FSR en Radeon y DLSS en NVIDIA solo cuando las DLLs compatibles existen en la instalación.'
+    )
     '1.9.4' = @(
         'Diseño renovado: portadas neón para LarpCity y GTA 6 X VODKA, tarjetas con bordes suaves y detalles verdes.',
         'Botones con iluminación progresiva al pasar el mouse, respuesta al pulsar y foco visible para teclado.',
@@ -33,6 +39,11 @@ $script:LauncherNovedades = [ordered]@{
     )
 }
 $script:LauncherNovedadesEn = [ordered]@{
+    '1.9.5' = @(
+        'New "Import saves" action in Saves: choose another installation and copy your saves to the new launcher.',
+        'Before copying, it creates a full backup of the saves already in this installation. It never deletes the old installation.',
+        'The launcher uses FSR on Radeon and DLSS on NVIDIA only when compatible DLLs exist in the installation.'
+    )
     '1.9.4' = @(
         'Refreshed design: neon covers for LarpCity and GTA 6 X VODKA, soft card borders and green accents.',
         'Buttons with smooth hover lighting, pressed feedback and visible keyboard focus.',
@@ -219,6 +230,7 @@ $script:En = @{
     "ayer " = "yesterday "
     "Backup automático de settings.ini antes de guardar." = "Automatic settings.ini backup before saving."
     "Backup creado:`n`n{0}" = "Backup created:`n`n{0}"
+    "Backup de las partidas actuales: {0}" = "Backup of the current saves: {0}"
     "Backup de mods de VODKA antes de copiar mods de LarpCity" = "VODKA mods backup before copying LarpCity mods"
     "Backup de VODKA antes de {0}" = "VODKA backup before {0}"
     "Backup: " = "Backup: "
@@ -261,6 +273,7 @@ $script:En = @{
     "Cierra el juego antes de cambiar settings.ini. Mientras juega, el juego mantiene y reescribe ese archivo." = "Close the game before changing settings.ini. While playing, the game keeps and rewrites that file."
     "Cierra el juego antes de editar settings.ini. Mientras juega, el juego mantiene y reescribe ese archivo." = "Close the game before editing settings.ini. While playing, the game keeps and rewrites that file."
     "Cierra el juego antes de hacer el backup: asi la partida y los ajustes se copian completos." = "Close the game before making the backup, so the save and settings are copied completely."
+    "Cierra el juego antes de traer partidas: así no se copia ningún archivo a medio escribir." = "Close the game before importing saves, so no half-written file is copied."
     "Cierra GTA 6 y VODKA antes de actualizar.`n`nProcesos abiertos:`n  " = "Close GTA 6 and VODKA before updating.`n`nOpen processes:`n  "
     "Cierra y vuelve a abrir el launcher para aplicar los cambios. Tus partidas, ajustes y mods no se han tocado." = "Close and reopen the launcher to apply the changes. Your saves, settings and mods were not touched."
     "CLIC / SHIFT PARA SALTAR" = "CLICK / SHIFT TO SKIP"
@@ -284,12 +297,14 @@ $script:En = @{
     "Copiando archivos nuevos..." = "Copying new files..."
     "Copiando mods de LarpCity a VODKA..." = "Copying mods from LarpCity to VODKA..."
     "Copiar" = "Copy"
+    "Copiar partidas desde otra instalación" = "Import saves from another installation"
     "Copiar diagnostico" = "Copy diagnostic"
     "Copiar mods de LarpCity a VODKA" = "Copy mods from LarpCity to VODKA"
     "CPU" = "CPU"
     "CPU: {0}" = "CPU: {0}"
     "Creando backup de los archivos actuales..." = "Creating a backup of the current files..."
     "Crear backup completo" = "Create full backup"
+    "¿Traer partidas al launcher nuevo?`n`nOrigen:`n{0}`n`nDestino:`n{1}`n`nArchivos de origen: {2}`nArchivos actuales que se respaldarán: {3}`n`nSe copia el origen encima del destino, sin borrar la instalación anterior. Antes se crea un backup de los saves actuales.`n`n¿Continuar?" = "Import saves into the new launcher?`n`nSource:`n{0}`n`nDestination:`n{1}`n`nSource files: {2}`nCurrent files to back up: {3}`n`nThe source is copied over the destination without deleting the old installation. The current saves are backed up first.`n`nContinue?"
     "DATOS DE LA INSTALACION" = "INSTALLATION DATA"
     "default" = "default"
     "Default (juego)" = "Default (game)"
@@ -347,6 +362,7 @@ $script:En = @{
     "Elige la carpeta de VODKA (debe contener vodka.exe y shader-replace)." = "Choose the VODKA folder (it must contain vodka.exe and shader-replace)."
     "Elige la carpeta donde instalar VODKA (puedes crear una nueva, por ejemplo C:\Games\VODKA)." = "Choose the folder to install VODKA in (you can create a new one, for example C:\Games\VODKA)."
     "Elige una carpeta propia para VODKA, no la raiz de una unidad (por ejemplo C:\Games\VODKA)." = "Choose a dedicated folder for VODKA, not a drive root (for example C:\Games\VODKA)."
+    "Elegí la instalación anterior o directamente su carpeta de saves." = "Choose the old installation or its saves folder directly."
     "En ejecucion" = "Running"
     "En ejecucion · " = "Running · "
     "EN PARTIDA" = "IN GAME"
@@ -547,6 +563,8 @@ $script:En = @{
     "No se encontro LarpCity. Coloca el launcher en la carpeta del juego (junto a Larp) o ejecuta INSTALAR.cmd y selecciona esa carpeta." = "LarpCity was not found. Put the launcher in the game folder (next to Larp) or run INSTALAR.cmd and select that folder."
     "No se encontro launcher-config.json en la carpeta VODKA." = "launcher-config.json was not found in the VODKA folder."
     "No se encontro settings.ini. Abre el juego una vez para que LarpCity cree el perfil." = "settings.ini was not found. Open the game once so LarpCity creates the profile."
+    "No se encontraron partidas en la carpeta elegida.`n`nElegí una instalación de LarpCity/VODKA que tenga data\<ID>\saves, o seleccioná directamente la carpeta saves." = "No saves were found in the selected folder.`n`nChoose a LarpCity/VODKA installation containing data\<ID>\saves, or select the saves folder directly."
+    "El origen y el destino son la misma carpeta. No se copió nada." = "The source and destination are the same folder. Nothing was copied."
     "No se encontro vodka-launcher.exe en {0}." = "vodka-launcher.exe was not found in {0}."
     "No se generan fotogramas extra." = "No extra frames are generated."
     "No se pudieron copiar todos los mods a VODKA:`n{0}`n`nArchivos copiados: {1} de {2}." = "Couldn't copy all mods to VODKA:`n{0}`n`nFiles copied: {1} of {2}."
@@ -563,6 +581,7 @@ $script:En = @{
     "No se pudo copiar los mods a VODKA:`n{0}" = "Could not copy the mods to VODKA:`n{0}"
     "No se pudo crear el backup de los mods actuales de VODKA:`n{0}`n`nNo se copió nada." = "Couldn't create the backup of the current VODKA mods:`n{0}`n`nNothing was copied."
     "No se pudo crear el backup:`n{0}" = "Could not create the backup:`n{0}"
+    "No se pudo importar las partidas:`n{0}" = "Could not import the saves:`n{0}"
     "No se pudo crear el diagnóstico:`n{0}" = "Could not create the diagnostic:`n{0}"
     "No se pudo descargar vodka-win64.zip: GitHub respondio {0} {1}." = "Couldn't download vodka-win64.zip: GitHub responded {0} {1}."
     "No se pudo ejecutar nv-profile --mb 2048:`n{0}`n`nPuedes ejecutarlo a mano en Larp\bin como administrador." = "Couldn't run nv-profile --mb 2048:`n{0}`n`nYou can run it manually in Larp\bin as administrator."
@@ -598,6 +617,9 @@ $script:En = @{
     "Operacion completada con avisos. Revisa el mensaje." = "Operation completed with warnings. Check the message."
     "Operacion completada." = "Operation completed."
     "Operacion en curso.`n`nJugar se habilita al terminar." = "Operation in progress.`n`nPlay is enabled when it finishes."
+    "Partidas importadas: {0} archivos.`n`nOrigen: {1}`nDestino: {2}{3}" = "Imported saves: {0} files.`n`nSource: {1}`nDestination: {2}{3}"
+    "`nBackup de los saves anteriores: {0}" = "`nBackup of the previous saves: {0}"
+    "`nNo había saves anteriores para respaldar." = "`nThere were no previous saves to back up."
     "Origen: " = "Source: "
     "Origen: {0}" = "Source: {0}"
     "PARTIDA" = "SAVE"
@@ -690,6 +712,7 @@ $script:En = @{
     "stream_budget: {0}" = "stream_budget: {0}"
     "También podés abrir esta ventana desde Sistema › Ver novedades." = "You can also open this window from System › View what's new."
     "Tarjeta gráfica" = "Graphics card"
+    "Traer partidas" = "Import saves"
     "Teclas" = "Keys"
     "Tiempo " = "Time "
     "Tiempo de juego" = "Play time"
@@ -1650,6 +1673,115 @@ function Select-GameFolder {
         [System.Windows.Forms.MessageBox]::Show((T 'Carpeta guardada:`n`n{0}' $resolved), 'LarpCity') | Out-Null
     } catch {
         [System.Windows.Forms.MessageBox]::Show((T 'No se pudo guardar game-dir.txt:`n{0}' $_.Exception.Message), 'LarpCity') | Out-Null
+    }
+}
+
+function Copy-FolderContents {
+    param(
+        [Parameter(Mandatory = $true)][string]$Source,
+        [Parameter(Mandatory = $true)][string]$Destination
+    )
+    New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+    foreach ($item in @(Get-ChildItem -LiteralPath $Source -Force -ErrorAction Stop)) {
+        Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $Destination $item.Name) -Recurse -Force -ErrorAction Stop
+    }
+}
+
+function Find-SavesFolder {
+    param([string]$PickedPath)
+    if (-not $PickedPath -or -not (Test-Path -LiteralPath $PickedPath -PathType Container)) { return $null }
+    try { $root = (Resolve-Path -LiteralPath $PickedPath).Path } catch { return $null }
+
+    $candidates = New-Object System.Collections.ArrayList
+    $bases = @($root, (Join-Path $root 'Larp')) |
+        Where-Object { Test-Path -LiteralPath $_ -PathType Container } |
+        Select-Object -Unique
+    foreach ($base in $bases) {
+        if ((Split-Path -Leaf $base) -ieq 'saves') {
+            [void]$candidates.Add($base)
+        }
+        $direct = Join-Path $base 'saves'
+        if (Test-Path -LiteralPath $direct -PathType Container) {
+            [void]$candidates.Add($direct)
+        }
+        $dataDirs = @()
+        if ((Split-Path -Leaf $base) -ieq 'data') {
+            $dataDirs += $base
+        }
+        $data = Join-Path $base 'data'
+        if (Test-Path -LiteralPath $data -PathType Container) {
+            $dataDirs += $data
+        }
+        foreach ($dataDir in $dataDirs | Select-Object -Unique) {
+            foreach ($profile in @(Get-ChildItem -LiteralPath $dataDir -Directory -Force -ErrorAction SilentlyContinue)) {
+                $saveDir = Join-Path $profile.FullName 'saves'
+                if (Test-Path -LiteralPath $saveDir -PathType Container) {
+                    [void]$candidates.Add($saveDir)
+                }
+            }
+        }
+    }
+
+    $valid = @()
+    foreach ($candidate in @($candidates | Select-Object -Unique)) {
+        try {
+            $files = @(Get-ChildItem -LiteralPath $candidate -Recurse -File -Force -ErrorAction Stop)
+            if ($files.Count -gt 0) {
+                $profile = Split-Path -Leaf (Split-Path -Parent $candidate)
+                $valid += [pscustomobject]@{
+                    Path  = $candidate
+                    Count = $files.Count
+                    Exact = [bool]($ProfileName -and $profile -ieq $ProfileName)
+                }
+            }
+        } catch {}
+    }
+    if ($valid.Count -eq 0) { return $null }
+    return ($valid | Sort-Object @{ Expression = { if ($_.Exact) { 1 } else { 0 } }; Descending = $true },
+        @{ Expression = { $_.Count }; Descending = $true } | Select-Object -First 1).Path
+}
+
+function Invoke-ImportSaves {
+    if (Get-GameProcess) {
+        [System.Windows.Forms.MessageBox]::Show($form, (T 'Cierra el juego antes de traer partidas: así no se copia ningún archivo a medio escribir.'), 'LarpCity') | Out-Null
+        return
+    }
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = (T 'Elegí la instalación anterior o directamente su carpeta de saves.')
+    $dlg.ShowNewFolderButton = $false
+    if ($Root -and (Test-Path -LiteralPath $Root -PathType Container)) { $dlg.SelectedPath = $Root }
+    if ($dlg.ShowDialog($form) -ne [System.Windows.Forms.DialogResult]::OK) { return }
+
+    $source = Find-SavesFolder -PickedPath $dlg.SelectedPath
+    if (-not $source) {
+        [System.Windows.Forms.MessageBox]::Show($form, (T 'No se encontraron partidas en la carpeta elegida.`n`nElegí una instalación de LarpCity/VODKA que tenga data\<ID>\saves, o seleccioná directamente la carpeta saves.'), 'LarpCity') | Out-Null
+        return
+    }
+    if ($source.TrimEnd('\') -ieq $SavesDir.TrimEnd('\')) {
+        [System.Windows.Forms.MessageBox]::Show($form, (T 'El origen y el destino son la misma carpeta. No se copió nada.'), 'LarpCity') | Out-Null
+        return
+    }
+
+    $sourceFiles = @(Get-ChildItem -LiteralPath $source -Recurse -File -Force -ErrorAction SilentlyContinue)
+    $destinationFiles = @(Get-ChildItem -LiteralPath $SavesDir -Recurse -File -Force -ErrorAction SilentlyContinue)
+    $question = T '¿Traer partidas al launcher nuevo?`n`nOrigen:`n{0}`n`nDestino:`n{1}`n`nArchivos de origen: {2}`nArchivos actuales que se respaldarán: {3}`n`nSe copia el origen encima del destino, sin borrar la instalación anterior. Antes se crea un backup de los saves actuales.`n`n¿Continuar?' $source $SavesDir $sourceFiles.Count $destinationFiles.Count
+    $answer = [System.Windows.Forms.MessageBox]::Show($form, $question, 'LarpCity', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
+    if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+
+    $backup = $null
+    try {
+        New-Item -ItemType Directory -Force -Path $Backups | Out-Null
+        if ($destinationFiles.Count -gt 0) {
+            $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+            $backup = Join-Path $Backups "saves-before-import-$stamp"
+            Copy-FolderContents -Source $SavesDir -Destination $backup
+        }
+        Copy-FolderContents -Source $source -Destination $SavesDir
+        Update-All
+        $backupNote = if ($backup) { (T "`nBackup de los saves anteriores: {0}" $backup) } else { (T "`nNo había saves anteriores para respaldar.") }
+        [System.Windows.Forms.MessageBox]::Show($form, (T 'Partidas importadas: {0} archivos.`n`nOrigen: {1}`nDestino: {2}{3}' $sourceFiles.Count $source $SavesDir $backupNote), 'LarpCity') | Out-Null
+    } catch {
+        [System.Windows.Forms.MessageBox]::Show($form, (T 'No se pudo importar las partidas:`n{0}' $_.Exception.Message), 'LarpCity') | Out-Null
     }
 }
 
@@ -5495,9 +5627,10 @@ $cardSaves.Controls.Add((New-Label -Text 'Carpeta de partidas' -X 16 -Y 108 -W 3
 $lblSavesPath = New-Label -Text $SavesDir -X 16 -Y 128 -W 388 -H 42 -Size 9 -Color '#A0A0A0'
 $lblSavesPath.AutoEllipsis = $true
 $cardSaves.Controls.Add($lblSavesPath)
-$btnSaves = New-Button -Text 'Abrir Saves' -X 16 -Y 198 -W 188 -H 42 -Back '#212121' -Fore '#F0F0F0' -Size 10.5 -Hover '#2C2C2C'
-$btnBackups = New-Button -Text 'Abrir Backups' -X 216 -Y 198 -W 188 -H 42 -Back '#212121' -Fore '#F0F0F0' -Size 10.5 -Hover '#2C2C2C'
-$cardSaves.Controls.AddRange(@($btnSaves, $btnBackups))
+$btnSaves = New-Button -Text 'Abrir Saves' -X 16 -Y 198 -W 120 -H 42 -Back '#212121' -Fore '#F0F0F0' -Size 9.5 -Hover '#2C2C2C'
+$btnImportSaves = New-Button -Text (T 'Traer partidas') -X 144 -Y 198 -W 132 -H 42 -Back '#22C55E' -Fore '#07120B' -Size 9.5 -Bold $true -Hover '#3BE477'
+$btnBackups = New-Button -Text 'Abrir Backups' -X 284 -Y 198 -W 120 -H 42 -Back '#212121' -Fore '#F0F0F0' -Size 9.5 -Hover '#2C2C2C'
+$cardSaves.Controls.AddRange(@($btnSaves, $btnImportSaves, $btnBackups))
 
 $cardBackup = New-ShellCard -Title 'COPIA COMPLETA' -X 464 -Y 16 -W 448 -H 256
 $pgSaves.Controls.Add($cardBackup)
@@ -8347,6 +8480,7 @@ $script:btnGraphics.Add_Click({ Show-GraphicsSafe })
 $script:lblNvPill.Add_Click({ Invoke-NvNoticeAction })
 $script:btnBrowse.Add_Click({ Select-GameFolder })
 $btnSaves.Add_Click({ Open-Folder -Path $SavesDir })
+$btnImportSaves.Add_Click({ Invoke-ImportSaves })
 $btnBackups.Add_Click({ Open-Folder -Path $Backups })
 $btnHistory.Add_Click({ Show-HistorySafe })
 $btnLogs.Add_Click({ Open-Folder -Path (Join-Path $LarpDir 'logs') })
