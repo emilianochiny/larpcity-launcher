@@ -8,10 +8,14 @@
 
 param([switch]$Historial, [switch]$Diagnostico, [switch]$Graficos, [switch]$SinIntro, [switch]$SinNovedades)
 
-$script:LauncherVersion = '1.9.5'
+$script:LauncherVersion = '1.9.6'
 
 # Novedades que se muestran una vez al estrenar una version del launcher.
 $script:LauncherNovedades = [ordered]@{
+    '1.9.6' = @(
+        'Sistema ahora muestra si la instalación tiene FSR, FSR Frame Generation, DLSS y DLSS Frame Generation.',
+        'La compatibilidad se informa con los archivos reales de cada instalación; no promete runtimes que no estén presentes.'
+    )
     '1.9.5' = @(
         'Nueva acción "Traer partidas" en Partidas: elegís otra instalación y copia tus saves al launcher nuevo.',
         'Antes de copiar, guarda un backup completo de los saves que ya tenga esta instalación. No borra la instalación anterior.',
@@ -39,6 +43,10 @@ $script:LauncherNovedades = [ordered]@{
     )
 }
 $script:LauncherNovedadesEn = [ordered]@{
+    '1.9.6' = @(
+        'System now shows whether the installation has FSR, FSR Frame Generation, DLSS and DLSS Frame Generation.',
+        'Compatibility is reported from the actual files in each installation; it never promises runtimes that are not present.'
+    )
     '1.9.5' = @(
         'New "Import saves" action in Saves: choose another installation and copy your saves to the new launcher.',
         'Before copying, it creates a full backup of the saves already in this installation. It never deletes the old installation.',
@@ -662,6 +670,7 @@ $script:En = @{
     "Resolucion: {0}" = "Resolution: {0}"
     "Respaldando los mods actuales de VODKA..." = "Backing up the current VODKA mods..."
     "Revisar" = "Check"
+    "Runtimes: {0}" = "Runtimes: {0}"
     "RTX 40/50" = "RTX 40/50"
     "RTX 40+" = "RTX 40+"
     "Se agoto el tiempo de espera de la conexion con GitHub." = "The connection to GitHub timed out."
@@ -5680,6 +5689,9 @@ $script:lblCompat = Add-ShellRow -Card $cardHw -Key 'Estado' -Value '-' -Y 182 -
 $script:lblHeaderHw = New-Label -Text 'Detectando hardware...' -X 16 -Y 218 -W 528 -H 30 -Size 9 -Color '#8C8C8C'
 $script:lblHeaderHw.AutoEllipsis = $true
 $cardHw.Controls.Add($script:lblHeaderHw)
+$script:lblRuntimeHw = New-Label -Text 'Runtimes: FSR ? · FSR-FG ? · DLSS ? · DLSS-FG ?' -X 16 -Y 242 -W 528 -H 18 -Size 8.5 -Color '#7A7A7A'
+$script:lblRuntimeHw.AutoEllipsis = $true
+$cardHw.Controls.Add($script:lblRuntimeHw)
 
 $cardLauncher = New-ShellCard -Title 'LAUNCHER' -X 616 -Y 16 -W 276 -H 266
 $pgSystem.Controls.Add($cardLauncher)
@@ -5944,6 +5956,15 @@ function Update-All {
         $script:lblHeaderHw.Text = if ($snap -and $snap.Gpu) {
             if ($snap.Cpu) { "$($snap.Gpu.Name) · $($snap.Cpu)" } else { $snap.Gpu.Name }
         } else { (T 'Hardware no detectado') }
+        $runtimeMark = [char]0x2713
+        $runtimeMissing = [char]0x2717
+        $runtimeItems = @(
+            $(if (Test-Path -LiteralPath $FsrDll) { "FSR $runtimeMark" } else { "FSR $runtimeMissing" }),
+            $(if (Test-Path -LiteralPath $FsrFgDll) { "FSR-FG $runtimeMark" } else { "FSR-FG $runtimeMissing" }),
+            $(if (Test-Path -LiteralPath $DlssDll) { "DLSS $runtimeMark" } else { "DLSS $runtimeMissing" }),
+            $(if (Test-Path -LiteralPath $DlssgDll) { "DLSS-FG $runtimeMark" } else { "DLSS-FG $runtimeMissing" })
+        )
+        $script:lblRuntimeHw.Text = (T 'Runtimes: {0}' ($runtimeItems -join ' · '))
         if ($snap -and $snap.Gpu) {
             $vramGb = $snap.Gpu.VramBytes / 1GB
             $ramGb  = $snap.RamTotal / 1GB

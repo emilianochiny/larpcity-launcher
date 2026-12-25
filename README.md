@@ -4,7 +4,7 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 
 ## Publicación
 
-- Versión publicada: **v1.9.5**.
+- Versión publicada: **v1.9.6**.
 - `update.json` es el manifiesto que usa el autoactualizador.
 - `LarpCity Launcher.ps1`, `.cmd` y `.vbs` son los archivos del launcher.
 - El modo VODKA consulta el release público de `emilianochiny/lumen-runtime-local`.
@@ -15,6 +15,8 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 - El launcher usa FSR en Radeon y DLSS en NVIDIA únicamente si las DLLs
   compatibles están presentes en la instalación de LarpCity. El repositorio
   no redistribuye DLLs de terceros.
+- En **Sistema** muestra el estado real de FSR, FSR Frame Generation, DLSS y
+  DLSS Frame Generation para esa instalación.
 
 Este repositorio no contiene LarpCity, GTA 6, saves, caché, mods, configuraciones personales ni DLLs de terceros.
 

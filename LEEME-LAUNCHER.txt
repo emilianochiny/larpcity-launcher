@@ -1,4 +1,4 @@
-﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.5
+﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.6
 =======================================
 
 Launcher para LarpCity v1.3.x (probado con 1.3.0 y 1.3.1) y GTA 6 con VODKA.
@@ -35,6 +35,8 @@ PRIMER USO
   Español y English; la ventana se reabre al instante en el idioma elegido.
 - La tarjeta SISTEMA muestra la GPU, la VRAM, la RAM y la compatibilidad
   (criterio: 8 GB o más de VRAM para 1080p).
+- La misma tarjeta muestra los runtimes detectados: FSR, FSR-FG, DLSS y
+  DLSS-FG. ✓ significa que la DLL está presente; ✗ significa que falta.
 - JUGAR usa el launch.ps1 local con el perfil Series S; no lanza larp.exe
   directamente.
 - Gráficos detecta la GPU y las DLLs del juego para ofrecer solo lo que
@@ -267,6 +269,8 @@ VERSIÓN
 - Novedad v1.9.5: botón "Traer partidas" en Partidas. Detecta
   data\<ID>\saves de otra instalación o una carpeta saves elegida, respalda
   el destino y copia los saves al launcher nuevo sin borrar el origen.
+- Novedad v1.9.6: Sistema muestra FSR, FSR-FG, DLSS y DLSS-FG a partir de
+  los archivos reales de la instalación, sin prometer compatibilidad ausente.
 - Novedad v1.9.3: launcher bilingüe Español/English. La primera vez usa
   el idioma de Windows (español si está en español; si no, inglés) y se
   cambia en Sistema › Idioma / Language (Español / English). El cambio
