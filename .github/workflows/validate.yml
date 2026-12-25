@@ -1,0 +1,20 @@
+name: Validate publication
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publication:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify launcher, manifest and hashes
+        shell: pwsh
+        run: ./scripts/verify-publication.ps1

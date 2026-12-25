@@ -17,3 +17,14 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
   no redistribuye DLLs de terceros.
 
 Este repositorio no contiene LarpCity, GTA 6, saves, caché, mods, configuraciones personales ni DLLs de terceros.
+
+## Verificación
+
+Antes de publicar una actualización, podés comprobar el launcher, el manifiesto
+firmado y todos los hashes con:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-publication.ps1
+```
+
+GitHub Actions ejecuta esta misma comprobación en cada cambio de `main`.
