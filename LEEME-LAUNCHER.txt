@@ -1,0 +1,285 @@
+﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.4
+=======================================
+
+Launcher para LarpCity v1.3.x (probado con 1.3.0 y 1.3.1) y GTA 6 con VODKA.
+Funciona con builds AMD y NVIDIA.
+No incluye el juego: hace falta una instalación propia de LarpCity.
+Tampoco incluye saves, ajustes, caché ni el historial de otra persona:
+solo el launcher y esta guía.
+
+REQUISITOS
+- Windows 10 u 11.
+- LarpCity instalado. La carpeta principal debe contener Larp\bin\launch.ps1.
+- PowerShell 5.1 (viene con Windows).
+
+INSTALACIÓN
+1. Descomprime el ZIP en una carpeta temporal.
+2. Doble clic en INSTALAR.cmd.
+3. Selecciona la carpeta principal de LarpCity (la que contiene la carpeta Larp).
+4. El instalador copia el launcher y update-source.txt, crea el acceso directo
+   "VODKA-LARP Launcher" y guarda un backup de lo anterior en
+   backups\launcher-install-FECHA.
+5. Abre el acceso directo "VODKA-LARP Launcher" del escritorio.
+   Las instalaciones antiguas pueden conservar el acceso "LarpCity Launcher".
+
+Si Windows bloquea el ZIP: clic derecho > Propiedades > Desbloquear.
+Si el instalador no encuentra la carpeta, comprueba que existe
+Larp\bin\launch.ps1 dentro de la carpeta que elegiste.
+
+PRIMER USO
+- El launcher detecta solo el perfil de LarpCity (Larp\data\<ID>).
+- BROWSE: elige la carpeta de GTA 6 Xbox, la que contiene
+  game_scarlett_master.exe.
+- Idioma: la primera vez usa el idioma de Windows (español si está en
+  español; si no, inglés). En Sistema › Idioma / Language se cambia entre
+  Español y English; la ventana se reabre al instante en el idioma elegido.
+- La tarjeta SISTEMA muestra la GPU, la VRAM, la RAM y la compatibilidad
+  (criterio: 8 GB o más de VRAM para 1080p).
+- JUGAR usa el launch.ps1 local con el perfil Series S; no lanza larp.exe
+  directamente.
+- Gráficos detecta la GPU y las DLLs del juego para ofrecer solo lo que
+  existe en esa instalación.
+- Si no se crea el acceso directo, abre LarpCity Launcher.cmd desde la
+  carpeta del juego.
+
+DIAGNOSTICO Y RECUPERACION DE VODKA
+- Disponible en Sistema > Diagnostico VODKA. Los informes se guardan en
+  VODKA\logs\recovery; el estado está en logs\launcher-recovery-state.json.
+- Para detectar un cierre, inicia VODKA desde este launcher y mantenlo abierto.
+  Analiza únicamente los crashes nuevos de esa sesión y su código de salida.
+- Para el acceso inválido conocido en +0x3de8e27 con vise_core.dll+0x5917e,
+  prepara un solo inicio de aislamiento sin VISE ni mods nativos. Durante ese
+  inicio no estarán Kerosene, WorldSmith ni los plugins dependientes de VISE.
+  Es una prueba de diagnóstico, NO una reparación confirmada.
+- Para fallos de GPU, prepara un inicio con detalles DRED; no cambia calidad,
+  resolución ni controladores. Tampoco confirma la causa del fallo.
+- Los otros errores generan un informe, sin aplicar arreglos especulativos.
+- No reinicia el juego automáticamente. La prueba se usa la próxima vez que
+  pulses Jugar y después vuelve al arranque habitual. Cada firma dispone de
+  un intento automático; un intento fallido no programa otros en cadena.
+- Sistema > Cancelar prueba pendiente permite mantener el arranque habitual.
+- Las opciones se aplican al proceso hijo: no renombra DLLs ni modifica
+  launcher-config.json, saves o ajustes gráficos. Conserva el estado anterior
+  de recuperación en launcher-recovery-state.json.bak.
+- Consultar errores históricos no programa pruebas. Si el launcher estaba
+  abierto cuando se instaló esta función, vuelve a abrirlo para cargarla.
+
+VODKA DIAGNOSTICS AND RECOVERY
+- System > VODKA diagnostics opens reports in VODKA\logs\recovery.
+- Launch the game through this launcher and leave the launcher open.
+- The known VISE-stack crash schedules one launch without VISE/native mods.
+  GPU failures schedule one launch with DRED diagnostics. These are diagnostic
+  trials, not confirmed repairs. Other failures generate a report only.
+- No automatic game restart. Click Play to use the pending trial; subsequent
+  launches use your usual configuration. Each signature gets one attempt.
+- System > Cancel pending trial cancels it. Saves, graphics settings and mod
+  files are not edited. Reading historical reports does not schedule a trial.
+
+INTRO DE ARRANQUE
+- Al abrir aparece la intro GTA 6 X VODKA: horizonte nocturno, palmeras,
+  carretera neón, luces en movimiento y título en dos niveles con halo.
+  Incluye un sting sintetizado de unos 3 segundos.
+  Dura unos 4,5 segundos, con barra de carga, y es solo visual y sonora:
+  no comprueba archivos ni bloquea el juego.
+- El sonido se genera en memoria al vuelo; no crea archivos ni usa música
+  con copyright.
+- Se puede saltar con un clic, con cualquier tecla o manteniendo SHIFT
+  mientras se abre el launcher.
+- Para abrirla sin sonido, define LARPCITY_INTRO_SONIDO=0 antes de lanzar.
+- Los modos -Graficos y -Historial abren directamente, sin intro.
+- Para lanzarlo sin intro desde PowerShell:
+  powershell -NoProfile -STA -ExecutionPolicy Bypass -File "LarpCity Launcher.ps1" -SinIntro
+
+ACTUALIZACIONES AUTOMATICAS
+- Al abrir, el launcher comprueba una vez si hay una version nueva en el
+  enlace configurado en update-source.txt.
+- Si la hay, muestra un aviso con la version y las notas, y los botones
+  "Instalar ahora" y "Más tarde".
+- Si eliges Más tarde, no cambia nada y veras abajo a la izquierda
+  "vX disponible · clic para instalar". Pulsa ese texto o "Buscar
+  actualización" para instalarla después.
+- Al instalar, verifica la firma SHA256, guarda un backup en
+  backups\launcher-update-FECHA y reemplaza solo los archivos del launcher
+  (LarpCity Launcher.ps1/.cmd/.vbs y esta guía).
+- No toca saves, cache, settings.ini, mods ni la carpeta del juego.
+- Al terminar muestra "Actualización instalada" con "Reiniciar ahora" y
+  "Cerrar". Si eliges Cerrar, abajo queda "vX lista · clic para reiniciar".
+- Si no hay internet o el enlace falla, el launcher abre igual y no cambia nada.
+- Para comprobarlo a mano, pulsa la version (abajo a la izquierda).
+- El instalador copia update-source.txt; no hace falta editar nada.
+- Si update-source.txt no tiene enlace, el launcher no busca actualizaciones.
+
+AMD Y NVIDIA
+- Detecta la GPU principal y prioriza la dedicada NVIDIA/AMD sobre la
+  integrada en portátiles.
+- La VRAM se lee del registro de Windows y, en NVIDIA, nvidia-smi se usa
+  como respaldo.
+- No cambia resolución, brillo, stream_budget ni ajustes de rendimiento.
+- Gráficos solo escribe upscaler, upscaler_mode, frame_generation y
+  frame_generator cuando pulsas Guardar, y antes copia settings.ini.
+- Generador automático: DLSS FG en RTX 40/50, FSR FG para 2x, MVFG para
+  3x-6x o cuando no hay DLL compatible. El panel lo muestra antes de
+  guardar.
+- En un portátil con iGPU + NVIDIA, la tarjeta que muestra es la NVIDIA.
+- En LarpCity 1.3.1 o posterior, los ajustes propios de arranque van en
+  Larp\user.ps1 (o user.env). El launcher los lee para el margen de 8 ms
+  y los incluye en el diagnóstico.
+- En GPU NVIDIA, Jugar muestra el AVISO NVIDIA si el build es AMD, falta
+  el perfil NVIDIA o DLSS no está en Quality (ver sección AVISO NVIDIA).
+
+AVISO NVIDIA
+- En Jugar, a la izquierda de la píldora de estado, aparece una píldora
+  "AVISO NVIDIA" solo si la GPU principal es NVIDIA. No aparece en equipos
+  AMD ni en las demás páginas. Al pulsarla se abre la acción.
+- Prioridad 1: build AMD instalado en un PC NVIDIA. Píldora roja
+  "AVISO NVIDIA · BUILD AMD". Al pulsarla se abre la guía "Cómo cambiar al
+  build NVIDIA": ZIP NVIDIA FULL, carpeta nueva y vacía,
+  update-from-old-folder.cmd, nv-profile --mb 2048 como administrador,
+  series-s.cmd, esperar la caché de shaders y DLSS Quality (FG 2x solo en
+  RTX 40/50).
+- Prioridad 2: build NVIDIA con shader heap por defecto (512 MB). Píldora
+  amarilla "AVISO NVIDIA · PERFIL PENDIENTE". Al pulsarla se pide
+  confirmación ("Aplicar ahora" / "Más tarde") y se ejecuta una vez
+  larp.exe nv-profile --mb 2048 con permiso de administrador (UAC). Si se
+  cancela el UAC no cambia nada. Después vuelve a leer el heap y muestra
+  el resultado. El aviso desaparece al aplicar el perfil y usar DLSS.
+- Prioridad 3: build NVIDIA con heap correcto pero sin DLSS Quality.
+  Píldora amarilla "AVISO NVIDIA · DLSS OFF". Al pulsarla se ofrece abrir
+  el panel de ajustes gráficos existente; solo guarda settings.ini con
+  Guardar y con el juego cerrado, con backup previo.
+- Si el heap está bien y el escalado es DLSS Quality, la píldora no se
+  muestra.
+- El aviso solo lee BUILD.txt, larp.exe, el heap de NVIDIA y settings.ini.
+  No toca saves, caché ni ajustes por su cuenta.
+- El diagnóstico (Sistema > diagnósticos y texto de diagnóstico de
+  Registros) incluye la sección "BUILD Y NVIDIA": build del juego, shader
+  heap y resumen del aviso.
+
+BOTONES Y PÁGINAS
+- La ventana principal usa una barra lateral con el logo VODKA/LARP y las
+  páginas Jugar, Ajustes, Partidas, Mods, GTA 6 · VODKA, Sistema y Registros.
+  Es una sola ventana de 1180x740, con tema oscuro y acento verde.
+- En la tarjeta SESIÓN ACTUAL de la barra lateral se ve un cronómetro en vivo
+  (HH:MM:SS) mientras juegas con LarpCity o GTA 6 con VODKA; se actualiza cada
+  segundo y se oculta al cerrar el juego. El tiempo de juego también aparece
+  en Estado, en Partida (Sesión) y en la página GTA 6 · VODKA.
+- Al estrenar una versión nueva del launcher (por ejemplo después de una
+  actualización) se abre una ventana "Novedades" una sola vez con lo nuevo de
+  esa versión. También se puede reabrir desde Sistema › Ver novedades.
+- Jugar: botón grande y botón inferior JUGAR. Muestra el estado, el tiempo
+  de la sesión, la verificación previa, WorldSmith y la carpeta del juego.
+- Los archivos y accesos directos conservan el nombre LarpCity Launcher para
+  no romper instalaciones ni actualizaciones existentes.
+- Registros: abre la consola en vivo con filtros Todo/Juego/Shaders/
+  Lanzador/Problemas, buscador, copiar, borrar vista e "Ir al final".
+  Borrar solo limpia la vista en memoria: no modifica play.log,
+  crashes.log ni historial-sesiones.csv.
+- Ajustes: abre el panel gráfico (DLSS, FSR o DittoSR, calidad y frames
+  extra) y settings.ini. Solo guarda con el juego cerrado y hace backup.
+- Partidas: abre Saves, Backups, el backup completo y el historial.
+- Mods: abre Larp\mods (útil para actualizar WorldSmith y otros mods).
+- Sistema: hardware, versiones, buscar actualización, "Ver novedades",
+  carpeta de diagnósticos e Idioma (Español / English).
+- BROWSE o Cambiar carpeta del juego: cambia solo Larp\game-dir.txt, con
+  backup de la ruta anterior.
+- Versión (abajo en la barra lateral): busca actualizaciones; si ya hay una
+  lista, reinicia el launcher para aplicarla.
+
+GTA 6 Y VODKA
+- La página GTA 6 · VODKA sirve para jugar GTA 6 con VODKA: detecta la
+  carpeta de VODKA y la del juego, muestra la versión instalada, el perfil
+  activo y si hay procesos abiertos.
+- JUGAR GTA 6 (VODKA) abre el juego con la configuración actual de VODKA
+  (launcher-config.json y el perfil activo), con los mismos argumentos y
+  entorno que VODKA Launcher. No cambia opciones, saves ni datos del juego.
+- Buscar actualización consulta el último release oficial en GitHub
+  (github.com/emilianochiny/lumen-runtime-local) y muestra la versión disponible.
+- Actualizar / reparar VODKA (o Instalar VODKA si no lo tienes) descarga
+  vodka-win64.zip y SHA256SUMS.txt, verifica el SHA-256, hace backup y
+  conserva data, cache, bindings.ini, launcher-config.json,
+  vodka-portable.txt y los runtimes. Si hay GTA 6 o VODKA abiertos no toca
+  nada y avisa; nunca cierra procesos.
+- Cambiar carpeta VODKA, Abrir carpeta VODKA, Abrir VODKA Launcher y Abrir
+  launcher-config.json abren la instalación o sus archivos.
+- Copiar mods de LarpCity a VODKA copia Larp\mods a VODKA\mods. Si VODKA no
+  tiene carpeta mods la crea; si ya existe, copia ahí sin borrar otros
+  archivos, respalda en backups\vodka-mods-<fecha> lo que reemplaza y omite
+  *.log, *.bak-* y *.disabled. Pide cerrar VODKA/GTA 6 y nunca cierra
+  procesos; no modifica el Larp\mods original.
+- Si faltan runtimes (D3D12, FSR, SDL3), la instalación o actualización los
+  baja con el script oficial de VODKA y deja registro en logs.
+
+SEGURIDAD
+- El launcher no toca saves ni caché.
+- Solo escribe: settings.ini (botón Gráficos, con backup en
+  backups\graphics-FECHA), game-dir.txt (BROWSE, con backup),
+  historial-sesiones.csv, backups, diagnosticos y, al actualizarse,
+  unicamente los archivos del launcher (con backup previo).
+- En la página GTA 6 · VODKA, instalar o actualizar VODKA escribe en la
+  carpeta de VODKA elegida y en su carpeta de backups, solo con confirmación
+  y con GTA 6/VODKA cerrados; conserva data, cache, bindings.ini,
+  launcher-config.json, vodka-portable.txt y runtimes. Copiar mods solo
+  escribe en VODKA\mods y backups\vodka-mods-<fecha>, con confirmación y
+  procesos cerrados. Cambiar carpeta solo actualiza la configuración del
+  launcher.
+- Si confirmas "Aplicar ahora" en el AVISO NVIDIA, ejecuta una vez
+  larp.exe nv-profile --mb 2048 como administrador: cambia solo el perfil
+  de shader heap de NVIDIA, no archivos del juego ni ajustes.
+- El diagnóstico es de solo lectura y no copia saves.
+- Registros es de solo lectura: Borrar limpia únicamente lo que se ve en
+  pantalla, nunca los archivos de log ni el historial.
+
+TECLAS
+- F8  menú de WorldSmith
+- F6  actuar sobre la opción marcada
+- F9  panel de rendimiento de LarpCity
+- F10 menú de ajustes de LarpCity
+- F7  vista en primera persona
+- DualSense funciona directamente; gatillos adaptativos activados.
+
+SI ALGO FALLA
+- "No se encontro LarpCity": ejecuta INSTALAR.cmd otra vez o coloca el
+  launcher en la carpeta del juego, junto a Larp.
+- "Falta elegir la carpeta de GTA 6 Xbox": pulsa BROWSE.
+- "WorldSmith no instalado": el launcher avisa, pero puedes jugar;
+  WorldSmith es opcional.
+- "Sin margen de 8 ms": es un aviso, no impide jugar.
+
+VERSIÓN
+- Launcher v1.9.4 AMD/NVIDIA (edición visual renovada).
+- Se mantiene la versión 1.9.4 a pedido del usuario e incluye las mejoras
+  de intro y las correcciones de animación desarrolladas posteriormente.
+- Portadas neón de LarpCity y GTA 6 X VODKA, tarjetas con bordes suaves,
+  menú seleccionado en verde y botones con iluminación progresiva,
+  respuesta al pulsar y foco visible para teclado.
+- Las animaciones de los botones solo trabajan durante la interacción;
+  los temporizadores se detienen al ocultarlos y se liberan al cerrarlos.
+- Incluye la intro cinematográfica GTA 6 X VODKA.
+- Novedad v1.9.4: transiciones suaves entre secciones e indicador verde
+  animado en la barra lateral. Evita animaciones en sesiones de
+  Escritorio remoto.
+- Incluye auto-actualización con firma SHA256 y backup previo.
+- Novedad v1.9.3: launcher bilingüe Español/English. La primera vez usa
+  el idioma de Windows (español si está en español; si no, inglés) y se
+  cambia en Sistema › Idioma / Language (Español / English). El cambio
+  reabre la ventana al instante en el idioma elegido, sin tocar partidas,
+  ajustes ni mods.
+- Novedad v1.9.2: botón "Copiar mods de LarpCity a VODKA" en la página
+  GTA 6 · VODKA (crea VODKA\mods si falta, copia los mods habilitados y
+  respalda en VODKA\backups lo que reemplaza, sin tocar el original).
+- Novedad v1.9.1: marca VODKA/LARP, cronómetro de sesión en vivo (cada
+  segundo) para LarpCity y GTA 6 con VODKA, tiempo de juego en las páginas
+  Jugar y GTA 6 · VODKA, detección del proceso VODKA en la barra lateral y
+  ventana de Novedades al actualizar (reabrible desde Sistema).
+- Novedad v1.9: página GTA 6 · VODKA para detectar, lanzar, instalar o
+  actualizar VODKA desde el release oficial de GitHub, con verificación
+  SHA-256, backup, runtimes y conservación de datos y configuración.
+- Novedad v1.8: AVISO NVIDIA en Jugar para GPU NVIDIA con tres acciones:
+  guía si el build instalado es AMD, aplicar perfil NVIDIA (nv-profile
+  --mb 2048 con UAC) si el shader heap está por defecto, o abrir ajustes
+  gráficos si DLSS no está en Quality. Diagnóstico "BUILD Y NVIDIA".
+- Novedad v1.7: ventana principal estilo VODKA con barra lateral y páginas
+  Jugar, Ajustes, Partidas, Mods, Sistema y Registros. Tema oscuro con
+  acento verde.
+- Base: launcher v1.3 de LarpCity v1.3.1.
+- Compatible con LarpCity 1.3.0 y 1.3.1 (incluida la build NVIDIA).
