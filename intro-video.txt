@@ -1,0 +1,2 @@
+# Video de la intro. La copia pública se verifica con SHA-256.
+intro-video.mp4

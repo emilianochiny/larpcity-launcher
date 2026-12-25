@@ -8,13 +8,19 @@
 
 param([switch]$Historial, [switch]$Diagnostico, [switch]$Graficos, [switch]$SinIntro, [switch]$SinNovedades)
 
-$script:LauncherVersion = '1.9.8'
+$script:LauncherVersion = '1.9.9'
+$script:PublishedIntroVideoUrl = 'https://raw.githubusercontent.com/emilianochiny/larpcity-launcher/main/intro-video.mp4'
+$script:PublishedIntroVideoSha256 = '74C1386B5A2542CDF679705704A3FA338CA8772FA1B77EBBDF2D891A139A1E1F'
 
 # Novedades que se muestran una vez al estrenar una version del launcher.
 $script:LauncherNovedades = [ordered]@{
+    '1.9.9' = @(
+        'La intro publicada incluye el video autorizado de 20 segundos con su música, barra de progreso y tips.',
+        'Si no existe un video local, el launcher descarga el MP4 público una vez y verifica su SHA-256 antes de usarlo.'
+    )
     '1.9.8' = @(
         'La intro admite un video local opcional desde intro-video.txt o LARPCITY_INTRO_VIDEO.',
-        'El video muestra barra de progreso, porcentaje y tips rotativos; el video y la música nunca se suben al repositorio público.'
+        'El video muestra barra de progreso, porcentaje y tips rotativos; el video local puede ser propio o contar con permiso de uso.'
     )
     '1.9.7' = @(
         'La intro admite una canción local opcional y puede durar hasta 20 segundos.',
@@ -51,9 +57,13 @@ $script:LauncherNovedades = [ordered]@{
     )
 }
 $script:LauncherNovedadesEn = [ordered]@{
+    '1.9.9' = @(
+        'The published intro includes the authorized 20-second video with its music, progress bar and tips.',
+        'If no local video exists, the launcher downloads the public MP4 once and verifies its SHA-256 before using it.'
+    )
     '1.9.8' = @(
         'The intro supports an optional local video from intro-video.txt or LARPCITY_INTRO_VIDEO.',
-        'The video shows a progress bar, percentage and rotating tips; video and music are never uploaded to the public repository.'
+        'The video shows a progress bar, percentage and rotating tips; local video must be owned or licensed.'
     )
     '1.9.7' = @(
         'The intro supports an optional local song and can last up to 20 seconds.',
@@ -2306,6 +2316,23 @@ function Get-IntroAudioPath {
             if (-not [System.IO.Path]::IsPathRooted($path)) { $path = Join-Path $ScriptDir $path }
             if (Test-Path -LiteralPath $path -PathType Leaf) { return (Resolve-Path -LiteralPath $path).Path }
         } catch {}
+    }
+
+    $defaultVideo = Join-Path $ScriptDir 'intro-video.mp4'
+    if (Test-Path -LiteralPath $defaultVideo -PathType Leaf) { return (Resolve-Path -LiteralPath $defaultVideo).Path }
+
+    # El video público se descarga solo si no hay uno local. Se verifica antes
+    # de moverlo a la carpeta del launcher y, si falla, se usa la intro normal.
+    $tempVideo = Join-Path ([System.IO.Path]::GetTempPath()) ('larpcity-intro-' + [Guid]::NewGuid().ToString('N') + '.mp4')
+    try {
+        try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
+        Invoke-WebRequest -UseBasicParsing -Uri $script:PublishedIntroVideoUrl -OutFile $tempVideo -TimeoutSec 30
+        $downloadedHash = (Get-FileHash -LiteralPath $tempVideo -Algorithm SHA256).Hash.ToUpperInvariant()
+        if ($downloadedHash -ne $script:PublishedIntroVideoSha256) { throw 'SHA-256 del video de intro no coincide.' }
+        Move-Item -LiteralPath $tempVideo -Destination $defaultVideo -Force
+        return (Resolve-Path -LiteralPath $defaultVideo).Path
+    } catch {
+        Remove-Item -LiteralPath $tempVideo -Force -ErrorAction SilentlyContinue
     }
     return ''
 }

@@ -35,7 +35,9 @@ $sumFiles = @(
     'LarpCity Launcher.vbs',
     'LEEME-LAUNCHER.txt',
     'update.json',
-    'update-source.txt'
+    'update-source.txt',
+    'intro-video.txt',
+    'intro-video.mp4'
 )
 
 foreach ($name in @($sumFiles + 'SHA256SUMS.txt')) {

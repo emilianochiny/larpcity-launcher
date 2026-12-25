@@ -1,4 +1,4 @@
-﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.8
+﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.9
 =======================================
 
 Launcher para LarpCity v1.3.x (probado con 1.3.0 y 1.3.1) y GTA 6 con VODKA.
@@ -89,8 +89,11 @@ INTRO DE ARRANQUE
 - Si existe intro-video.txt junto al launcher, reproduce el video local
   indicado durante la intro. También se puede usar LARPCITY_INTRO_VIDEO con
   una ruta absoluta. El video debe ser propio o tener permiso de uso.
+- Si no hay un video local, v1.9.9 descarga una vez el MP4 público autorizado,
+  verifica su SHA-256 y lo guarda como intro-video.mp4.
 - La intro de video muestra barra de progreso, porcentaje y tips rotativos.
-- El video y la música locales no se incluyen en el paquete público.
+- El paquete público incluye el video autorizado de esta intro; no incluye
+  el MP3 separado porque la música ya está dentro del MP4.
 - La intro tiene barra de carga y se puede saltar; no comprueba archivos ni
   bloquea el juego.
 - Se puede saltar con un clic, con cualquier tecla o manteniendo SHIFT
@@ -283,6 +286,8 @@ VERSIÓN
   cuando encuentra intro-audio.txt o LARPCITY_INTRO_AUDIO.
 - Novedad v1.9.8: la intro acepta video local opcional mediante
   intro-video.txt o LARPCITY_INTRO_VIDEO, con barra de progreso y tips.
+- Novedad v1.9.9: el intro público de 20 segundos se descarga una vez con
+  verificación SHA-256 si la instalación no tiene un video local.
 - Novedad v1.9.3: launcher bilingüe Español/English. La primera vez usa
   el idioma de Windows (español si está en español; si no, inglés) y se
   cambia en Sistema › Idioma / Language (Español / English). El cambio
