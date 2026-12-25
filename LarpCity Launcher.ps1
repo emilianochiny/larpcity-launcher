@@ -8,12 +8,16 @@
 
 param([switch]$Historial, [switch]$Diagnostico, [switch]$Graficos, [switch]$SinIntro, [switch]$SinNovedades)
 
-$script:LauncherVersion = '1.9.9'
+$script:LauncherVersion = '1.10.0'
 $script:PublishedIntroVideoUrl = 'https://raw.githubusercontent.com/emilianochiny/larpcity-launcher/main/intro-video.mp4'
 $script:PublishedIntroVideoSha256 = '74C1386B5A2542CDF679705704A3FA338CA8772FA1B77EBBDF2D891A139A1E1F'
 
 # Novedades que se muestran una vez al estrenar una version del launcher.
 $script:LauncherNovedades = [ordered]@{
+    '1.10.0' = @(
+        'La recuperación segura detecta cierres conocidos de VODKA en los logs y reintenta una sola vez en modo diagnóstico.',
+        'El intento queda registrado, no toca saves y si vuelve a fallar se detiene sin repetir el ciclo.'
+    )
     '1.9.9' = @(
         'La intro publicada incluye el video autorizado de 20 segundos con su música, barra de progreso y tips.',
         'Si no existe un video local, el launcher descarga el MP4 público una vez y verifica su SHA-256 antes de usarlo.'
@@ -57,6 +61,10 @@ $script:LauncherNovedades = [ordered]@{
     )
 }
 $script:LauncherNovedadesEn = [ordered]@{
+    '1.10.0' = @(
+        'Safe recovery detects known VODKA exits in the logs and retries once in diagnostic mode.',
+        'The attempt is recorded, never touches saves, and stops without looping if it fails again.'
+    )
     '1.9.9' = @(
         'The published intro includes the authorized 20-second video with its music, progress bar and tips.',
         'If no local video exists, the launcher downloads the public MP4 once and verifies its SHA-256 before using it.'
@@ -818,11 +826,15 @@ $script:En = @{
     "Cancelar prueba pendiente" = "Cancel pending trial"
     "Estado: diagnostico / prueba de aislamiento; reparacion NO confirmada." = "Status: diagnostics / isolation trial; repair NOT confirmed."
     "mods-off: un inicio sin VISE y mods nativos. gpu-diagnostics: un inicio con detalles DRED." = "mods-off: one launch without VISE and native mods. gpu-diagnostics: one launch with DRED details."
-    "No se reinicia el juego automaticamente. Cada firma tiene como maximo un intento automatico." = "The game is not restarted automatically. Each signature gets at most one automatic attempt."
+    "La recuperacion automatica solo reintenta una vez para cada firma conocida y se detiene si vuelve a fallar." = "Automatic recovery retries only once for each known signature and stops if it fails again."
     "Inicio de diagnostico: {0}. Es una prueba, no una reparacion confirmada." = "Diagnostic launch: {0}. This is a trial, not a confirmed repair."
     "Informe guardado: {0}" = "Report saved: {0}"
     "Proximo inicio: {0}, solo una vez. Puedes cancelarlo en Sistema." = "Next launch: {0}, once only. You can cancel it in System."
     "Prueba pendiente cancelada. El siguiente inicio usara tu configuracion habitual." = "Pending trial cancelled. The next launch will use your usual configuration."
+    "Crash detectado. Reintentando una vez en modo seguro: {0}" = "Crash detected. Retrying once in safe mode: {0}"
+    "No se pudo iniciar la recuperacion automatica: {0}" = "Automatic recovery could not start: {0}"
+    "El intento seguro tambien fallo. No se repetira automaticamente." = "The safe attempt also failed. It will not repeat automatically."
+    "Recuperando el inicio...`n`nSe hara un unico reintento seguro." = "Recovering the launch...`n`nOne safe retry will be made."
 }
 $script:EnVals = New-Object 'System.Collections.Generic.HashSet[string]'
 foreach ($v in $script:En.Values) { [void]$script:EnVals.Add([string]$v) }
@@ -3290,6 +3302,7 @@ $script:VodkaBusy = $false
 $script:VodkaJob = $null
 $script:VodkaProc = $null
 $script:VodkaLaunching = $false
+$script:VodkaAutoRecoveryTimer = $null
 $script:VodkaLastExit = $null
 $script:VodkaStatusText = ''
 $script:VodkaStatusColor = '#A8A8A8'
@@ -4056,6 +4069,31 @@ function Set-VodkaRecoveryEnvironment {
     }
 }
 
+function Schedule-VodkaAutoRecovery {
+    param([string]$Mode)
+    if ($script:VodkaAutoRecoveryTimer) { return }
+    $t = New-Object System.Windows.Forms.Timer
+    $t.Interval = 1500
+    $t.Add_Tick({
+        try {
+            if ($script:VodkaAutoRecoveryTimer) {
+                $script:VodkaAutoRecoveryTimer.Stop()
+                $script:VodkaAutoRecoveryTimer.Dispose()
+                $script:VodkaAutoRecoveryTimer = $null
+            }
+            if ((Get-VodkaGameProcess) -or $script:VodkaLaunching) { return }
+            Start-VodkaGame
+        } catch {
+            $script:VodkaAutoRecoveryTimer = $null
+            $script:VodkaLaunchNote = (T 'No se pudo iniciar la recuperacion automatica: {0}' $_.Exception.Message)
+            $script:VodkaLaunchNoteColor = '#FF6B6B'
+            try { Update-VodkaUi } catch {}
+        }
+    })
+    $script:VodkaAutoRecoveryTimer = $t
+    $t.Start()
+}
+
 function Write-VodkaRecoveryReport {
     param([string]$Root, [string]$Text, $ExitCode, [string]$Trial = '', [switch]$Historical, [string]$LaunchLog = '')
     $finding = Get-VodkaCrashFinding -Text $Text
@@ -4086,7 +4124,7 @@ function Write-VodkaRecoveryReport {
         "Trial: $Trial", "Next launch: $($state.Pending)", "Launch log: $LaunchLog", '',
         $detail, (T 'Estado: diagnostico / prueba de aislamiento; reparacion NO confirmada.'),
         (T 'mods-off: un inicio sin VISE y mods nativos. gpu-diagnostics: un inicio con detalles DRED.'),
-        (T 'No se reinicia el juego automaticamente. Cada firma tiene como maximo un intento automatico.'),
+        (T 'La recuperacion automatica solo reintenta una vez para cada firma conocida y se detiene si vuelve a fallar.'),
         '', '--- Crash evidence ---', $finding.Evidence
     )
     if ($LaunchLog -and (Test-Path -LiteralPath $LaunchLog -PathType Leaf)) {
@@ -4136,7 +4174,7 @@ function Start-VodkaGame {
         Update-VodkaUi
         return
     }
-    if ($script:VodkaLaunching) { return }
+    if ($script:VodkaLaunching -or $script:VodkaAutoRecoveryTimer) { return }
     if ($script:VodkaBusy) {
         [System.Windows.Forms.MessageBox]::Show($form, (T 'Hay una operacion de VODKA en curso (actualizacion o instalacion). Espera a que termine antes de jugar.'), (T 'LarpCity - VODKA')) | Out-Null
         return
@@ -4266,14 +4304,26 @@ function Update-VodkaProcess {
             $script:VodkaProc = $null
             $script:VodkaLaunching = $false
             if ($endedProc) { try { $endedProc.Dispose() } catch {} }
+            $wasTrial = $false
+            $autoRecoveryQueued = $false
             try {
+                try { $wasTrial = [bool]$script:VodkaRecoverySession.Trial } catch {}
                 $result = Complete-VodkaRecoverySession -Session $script:VodkaRecoverySession -ExitCode $code
                 if ($result) {
-                    $message = (T 'Informe guardado: {0}' $result.Report)
                     if ($result.Queued) {
-                        $message += "`r`n`r`n" + (T 'Proximo inicio: {0}, solo una vez. Puedes cancelarlo en Sistema.' $result.Queued)
+                        $autoRecoveryQueued = $true
+                        $script:VodkaLaunchNote = (T 'Crash detectado. Reintentando una vez en modo seguro: {0}' $result.Queued) +
+                            "`r`n" + (T 'Informe guardado: {0}' $result.Report)
+                        $script:VodkaLaunchNoteColor = '#FACC15'
+                        Schedule-VodkaAutoRecovery -Mode $result.Queued
+                        Update-VodkaUi
+                    } else {
+                        $message = (T 'Informe guardado: {0}' $result.Report)
+                        if ($wasTrial -and $result.Kind -ne 'trial-no-crash') {
+                            $message += "`r`n`r`n" + (T 'El intento seguro tambien fallo. No se repetira automaticamente.')
+                        }
+                        [void][System.Windows.Forms.MessageBox]::Show($form, $message, (T 'Diagnostico de VODKA'))
                     }
-                    [void][System.Windows.Forms.MessageBox]::Show($form, $message, (T 'Diagnostico de VODKA'))
                 }
             } catch {
                 [void][System.Windows.Forms.MessageBox]::Show($form, $_.Exception.Message, (T 'Diagnostico de VODKA'))
@@ -4283,7 +4333,7 @@ function Update-VodkaProcess {
             $script:VodkaLaunching = $false
             if ($null -ne $code) {
                 $script:VodkaLastExit = $code
-                if ($code -ne 0) {
+                if ($code -ne 0 -and -not $autoRecoveryQueued) {
                     $g = Get-VodkaGameProcess
                     if (-not $g) {
                         $script:VodkaLaunchNote = (T 'VODKA termino con codigo {0}. Revisa el log: {1}' $code $script:VodkaLaunchLog)
@@ -4458,6 +4508,12 @@ function Update-VodkaUi {
         if ($script:VodkaBusy) {
             $lblPlay.Text = (T "Operacion en curso.`n`nJugar se habilita al terminar.")
             $lblPlay.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#38BDF8')
+        }
+        if ($script:VodkaAutoRecoveryTimer -and $script:VodkaLaunchNote) {
+            $lblPlay.Text = (T "Recuperando el inicio...`n`nSe hara un unico reintento seguro.")
+            $lblPlay.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#FACC15')
+            $lblReady.Text = $script:VodkaLaunchNote
+            $lblReady.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#FACC15')
         }
         if ($script:lblVodkaTime) {
             $script:lblVodkaTime.Text = (T '-')
@@ -8887,6 +8943,10 @@ $form.Add_FormClosing({
         $script:pageMotionTimer.Dispose()
         $script:pageMotionTimer = $null
     }
+    try {
+        if ($script:VodkaAutoRecoveryTimer) { $script:VodkaAutoRecoveryTimer.Stop(); $script:VodkaAutoRecoveryTimer.Dispose() }
+    } catch {}
+    $script:VodkaAutoRecoveryTimer = $null
     if ($script:pageMotionClock) { $script:pageMotionClock.Stop() }
     try { $script:timer.Stop() } catch {}
     try { $script:sessionTimer.Stop(); $script:sessionTimer.Dispose() } catch {}

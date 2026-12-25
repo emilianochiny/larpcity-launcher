@@ -1,4 +1,4 @@
-﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.9
+﻿VODKA/LARP Launcher AMD/NVIDIA - v1.10.0
 =======================================
 
 Launcher para LarpCity v1.3.x (probado con 1.3.0 y 1.3.1) y GTA 6 con VODKA.
@@ -56,9 +56,9 @@ DIAGNOSTICO Y RECUPERACION DE VODKA
 - Para fallos de GPU, prepara un inicio con detalles DRED; no cambia calidad,
   resolución ni controladores. Tampoco confirma la causa del fallo.
 - Los otros errores generan un informe, sin aplicar arreglos especulativos.
-- No reinicia el juego automáticamente. La prueba se usa la próxima vez que
-  pulses Jugar y después vuelve al arranque habitual. Cada firma dispone de
-  un intento automático; un intento fallido no programa otros en cadena.
+- Si detecta una firma conocida, guarda el informe y reintenta automáticamente
+  una sola vez en modo seguro. Si ese intento falla, no programa otro en cadena.
+  Cada firma dispone de un único intento.
 - Sistema > Cancelar prueba pendiente permite mantener el arranque habitual.
 - Las opciones se aplican al proceso hijo: no renombra DLLs ni modifica
   launcher-config.json, saves o ajustes gráficos. Conserva el estado anterior
@@ -72,8 +72,9 @@ VODKA DIAGNOSTICS AND RECOVERY
 - The known VISE-stack crash schedules one launch without VISE/native mods.
   GPU failures schedule one launch with DRED diagnostics. These are diagnostic
   trials, not confirmed repairs. Other failures generate a report only.
-- No automatic game restart. Click Play to use the pending trial; subsequent
-  launches use your usual configuration. Each signature gets one attempt.
+- A known signature saves a report and automatically retries once in safe mode.
+  If that attempt fails, no further retry is chained. Each signature gets one
+  attempt.
 - System > Cancel pending trial cancels it. Saves, graphics settings and mod
   files are not edited. Reading historical reports does not schedule a trial.
 

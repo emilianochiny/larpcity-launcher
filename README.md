@@ -4,7 +4,7 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 
 ## Publicación
 
-- Versión publicada: **v1.9.9**.
+- Versión publicada: **v1.10.0**.
 - `update.json` es el manifiesto que usa el autoactualizador.
 - `LarpCity Launcher.ps1`, `.cmd` y `.vbs` son los archivos del launcher.
 - El modo VODKA consulta el release público de `emilianochiny/lumen-runtime-local`.
@@ -26,6 +26,9 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
   autorizado y verifica su SHA-256 antes de usarlo.
 - El MP4 de intro publicado contiene la música autorizada; no se distribuye
   el MP3 separado.
+- Si VODKA se cierra con una firma conocida, el launcher analiza los logs,
+  guarda un informe y reintenta una sola vez en modo seguro. Si falla otra
+  vez, se detiene sin bucles y sin tocar saves.
 
 Este repositorio no contiene LarpCity, GTA 6, saves, caché, mods, configuraciones personales ni DLLs de terceros.
 
