@@ -1,4 +1,4 @@
-﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.6
+﻿VODKA/LARP Launcher AMD/NVIDIA - v1.9.7
 =======================================
 
 Launcher para LarpCity v1.3.x (probado con 1.3.0 y 1.3.1) y GTA 6 con VODKA.
@@ -80,11 +80,14 @@ VODKA DIAGNOSTICS AND RECOVERY
 INTRO DE ARRANQUE
 - Al abrir aparece la intro GTA 6 X VODKA: horizonte nocturno, palmeras,
   carretera neón, luces en movimiento y título en dos niveles con halo.
-  Incluye un sting sintetizado de unos 3 segundos.
-  Dura unos 4,5 segundos, con barra de carga, y es solo visual y sonora:
-  no comprueba archivos ni bloquea el juego.
-- El sonido se genera en memoria al vuelo; no crea archivos ni usa música
-  con copyright.
+  Incluye un sting sintetizado de unos 3 segundos por defecto.
+- Si existe intro-audio.txt junto al launcher, usa el primer tramo de la
+  canción indicada y extiende la intro a 20 segundos. También se puede usar
+  la variable LARPCITY_INTRO_AUDIO con una ruta absoluta.
+- El audio opcional es local: no se copia al repositorio ni al manifiesto
+  público. Usá únicamente una canción propia o con permiso.
+- La intro tiene barra de carga y se puede saltar; no comprueba archivos ni
+  bloquea el juego.
 - Se puede saltar con un clic, con cualquier tecla o manteniendo SHIFT
   mientras se abre el launcher.
 - Para abrirla sin sonido, define LARPCITY_INTRO_SONIDO=0 antes de lanzar.
@@ -271,6 +274,8 @@ VERSIÓN
   el destino y copia los saves al launcher nuevo sin borrar el origen.
 - Novedad v1.9.6: Sistema muestra FSR, FSR-FG, DLSS y DLSS-FG a partir de
   los archivos reales de la instalación, sin prometer compatibilidad ausente.
+- Novedad v1.9.7: la intro acepta audio local opcional y dura 20 segundos
+  cuando encuentra intro-audio.txt o LARPCITY_INTRO_AUDIO.
 - Novedad v1.9.3: launcher bilingüe Español/English. La primera vez usa
   el idioma de Windows (español si está en español; si no, inglés) y se
   cambia en Sistema › Idioma / Language (Español / English). El cambio

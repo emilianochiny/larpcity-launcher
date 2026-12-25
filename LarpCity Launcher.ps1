@@ -8,10 +8,14 @@
 
 param([switch]$Historial, [switch]$Diagnostico, [switch]$Graficos, [switch]$SinIntro, [switch]$SinNovedades)
 
-$script:LauncherVersion = '1.9.6'
+$script:LauncherVersion = '1.9.7'
 
 # Novedades que se muestran una vez al estrenar una version del launcher.
 $script:LauncherNovedades = [ordered]@{
+    '1.9.7' = @(
+        'La intro admite una canción local opcional y puede durar hasta 20 segundos.',
+        'El audio se configura con intro-audio.txt o LARPCITY_INTRO_AUDIO; nunca se sube al repositorio público.'
+    )
     '1.9.6' = @(
         'Sistema ahora muestra si la instalación tiene FSR, FSR Frame Generation, DLSS y DLSS Frame Generation.',
         'La compatibilidad se informa con los archivos reales de cada instalación; no promete runtimes que no estén presentes.'
@@ -43,6 +47,10 @@ $script:LauncherNovedades = [ordered]@{
     )
 }
 $script:LauncherNovedadesEn = [ordered]@{
+    '1.9.7' = @(
+        'The intro supports an optional local song and can last up to 20 seconds.',
+        'Audio is configured with intro-audio.txt or LARPCITY_INTRO_AUDIO; it is never uploaded to the public repository.'
+    )
     '1.9.6' = @(
         'System now shows whether the installation has FSR, FSR Frame Generation, DLSS and DLSS Frame Generation.',
         'Compatibility is reported from the actual files in each installation; it never promises runtimes that are not present.'
@@ -2245,8 +2253,8 @@ function Set-Check {
 
 # ---------------------------------------------------------------- intro
 # Intro estilo GTA/Vice City: atardecer, skyline, palmeras y logo con contorno.
-# El sonido se sintetiza en memoria al vuelo: no se escribe ningun archivo de
-# audio ni se usa musica con copyright.
+# Por defecto el sonido se sintetiza en memoria. Una canción local opcional se
+# lee desde intro-audio.txt o LARPCITY_INTRO_AUDIO, pero nunca se publica.
 
 function Draw-TrackedText {
     param($G, [string]$Text, $Font, $Brush, [single]$CenterX, [single]$Y, [single]$Tracking = 2)
@@ -2265,6 +2273,33 @@ function Draw-TrackedText {
         $x += [single]($widths[$i] + $Tracking)
     }
     return $total
+}
+
+function Get-IntroAudioPath {
+    $candidates = @()
+    $envAudio = [Environment]::GetEnvironmentVariable('LARPCITY_INTRO_AUDIO')
+    if ($envAudio) { $candidates += $envAudio.Trim().Trim('"') }
+    $marker = Join-Path $ScriptDir 'intro-audio.txt'
+    if (Test-Path -LiteralPath $marker -PathType Leaf) {
+        try {
+            foreach ($line in [System.IO.File]::ReadAllLines($marker)) {
+                $t = $line.Trim()
+                if ($t -and -not $t.StartsWith('#')) {
+                    $candidates += $t.Trim('"')
+                    break
+                }
+            }
+        } catch {}
+    }
+    foreach ($candidate in $candidates) {
+        if (-not $candidate) { continue }
+        $path = $candidate
+        try {
+            if (-not [System.IO.Path]::IsPathRooted($path)) { $path = Join-Path $ScriptDir $path }
+            if (Test-Path -LiteralPath $path -PathType Leaf) { return (Resolve-Path -LiteralPath $path).Path }
+        } catch {}
+    }
+    return ''
 }
 
 function Show-LauncherIntro {
@@ -2479,6 +2514,8 @@ function Show-LauncherIntro {
     $script:wsIntroSkip = $false
     # Duracion de la intro. La barra de carga se reparte en este tiempo.
     $script:wsIntroTotal = 4500
+    $introAudioPath = if ($ConSonido) { Get-IntroAudioPath } else { '' }
+    if ($introAudioPath) { $script:wsIntroTotal = 20000 }
     if ($env:LARPCITY_INTRO_MS) {
         try {
             $ms = [int]$env:LARPCITY_INTRO_MS
@@ -2489,9 +2526,17 @@ function Show-LauncherIntro {
     # --- sonido de arranque sintetizado (2,9 s, mono 44,1 kHz) ---
     $script:wsIntroSound = $null
     $script:wsIntroSoundStream = $null
+    $script:wsIntroAudio = $null
     if ($ConSonido) {
         try {
-            if (-not ('LarpIntroTone' -as [type])) {
+            if ($introAudioPath) {
+                Add-Type -AssemblyName PresentationCore -ErrorAction Stop
+                $audio = New-Object System.Windows.Media.MediaPlayer
+                $audio.Volume = 0.45
+                $audio.Open((New-Object System.Uri($introAudioPath)))
+                $audio.Play()
+                $script:wsIntroAudio = $audio
+            } elseif (-not ('LarpIntroTone' -as [type])) {
                 Add-Type -TypeDefinition @'
 using System;
 using System.IO;
@@ -2593,17 +2638,21 @@ public static class LarpIntroTone
 }
 '@
             }
-            $bytes = [LarpIntroTone]::Wav()
-            $stream = New-Object System.IO.MemoryStream
-            $stream.Write($bytes, 0, $bytes.Length)
-            $stream.Position = 0
-            $player = New-Object System.Media.SoundPlayer($stream)
-            $player.Play()
-            $script:wsIntroSound = $player
-            $script:wsIntroSoundStream = $stream
+            if (-not $introAudioPath) {
+                $bytes = [LarpIntroTone]::Wav()
+                $stream = New-Object System.IO.MemoryStream
+                $stream.Write($bytes, 0, $bytes.Length)
+                $stream.Position = 0
+                $player = New-Object System.Media.SoundPlayer($stream)
+                $player.Play()
+                $script:wsIntroSound = $player
+                $script:wsIntroSoundStream = $stream
+            }
         } catch {
+            try { if ($script:wsIntroAudio) { $script:wsIntroAudio.Close() } } catch {}
             $script:wsIntroSound = $null
             $script:wsIntroSoundStream = $null
+            $script:wsIntroAudio = $null
         }
     }
 
@@ -2852,6 +2901,7 @@ public static class LarpIntroTone
         }
         if ($script:wsIntroSkip) {
             try { $script:wsIntroSound.Stop() } catch {}
+            try { $script:wsIntroAudio.Stop(); $script:wsIntroAudio.Close() } catch {}
         }
     } finally {
         try { if (-not $intro.IsDisposed) { $intro.Close() } } catch {}
@@ -2859,6 +2909,7 @@ public static class LarpIntroTone
         try { if ($script:wsIntroSound) { $script:wsIntroSound.Stop() } } catch {}
         try { if ($script:wsIntroSound) { $script:wsIntroSound.Dispose() } } catch {}
         try { if ($script:wsIntroSoundStream) { $script:wsIntroSoundStream.Dispose() } } catch {}
+        try { if ($script:wsIntroAudio) { $script:wsIntroAudio.Stop(); $script:wsIntroAudio.Close() } } catch {}
         try { $script:wsIntroLogo.Dispose() } catch {}
         try { $script:wsIntroCenter.Dispose() } catch {}
         try { $script:wsIntroRight.Dispose() } catch {}
@@ -2872,6 +2923,7 @@ public static class LarpIntroTone
         $script:wsIntroSw = $null
         $script:wsIntroSound = $null
         $script:wsIntroSoundStream = $null
+        $script:wsIntroAudio = $null
     }
 }
 
