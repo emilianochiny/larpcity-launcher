@@ -8,10 +8,14 @@
 
 param([switch]$Historial, [switch]$Diagnostico, [switch]$Graficos, [switch]$SinIntro, [switch]$SinNovedades)
 
-$script:LauncherVersion = '1.9.7'
+$script:LauncherVersion = '1.9.8'
 
 # Novedades que se muestran una vez al estrenar una version del launcher.
 $script:LauncherNovedades = [ordered]@{
+    '1.9.8' = @(
+        'La intro admite un video local opcional desde intro-video.txt o LARPCITY_INTRO_VIDEO.',
+        'El video muestra barra de progreso, porcentaje y tips rotativos; el video y la música nunca se suben al repositorio público.'
+    )
     '1.9.7' = @(
         'La intro admite una canción local opcional y puede durar hasta 20 segundos.',
         'El audio se configura con intro-audio.txt o LARPCITY_INTRO_AUDIO; nunca se sube al repositorio público.'
@@ -47,6 +51,10 @@ $script:LauncherNovedades = [ordered]@{
     )
 }
 $script:LauncherNovedadesEn = [ordered]@{
+    '1.9.8' = @(
+        'The intro supports an optional local video from intro-video.txt or LARPCITY_INTRO_VIDEO.',
+        'The video shows a progress bar, percentage and rotating tips; video and music are never uploaded to the public repository.'
+    )
     '1.9.7' = @(
         'The intro supports an optional local song and can last up to 20 seconds.',
         'Audio is configured with intro-audio.txt or LARPCITY_INTRO_AUDIO; it is never uploaded to the public repository.'
@@ -2302,9 +2310,204 @@ function Get-IntroAudioPath {
     return ''
 }
 
+function Get-IntroVideoPath {
+    $candidates = @()
+    $envVideo = [Environment]::GetEnvironmentVariable('LARPCITY_INTRO_VIDEO')
+    if ($envVideo) { $candidates += $envVideo.Trim().Trim('"') }
+    $marker = Join-Path $ScriptDir 'intro-video.txt'
+    if (Test-Path -LiteralPath $marker -PathType Leaf) {
+        try {
+            foreach ($line in [System.IO.File]::ReadAllLines($marker)) {
+                $t = $line.Trim()
+                if ($t -and -not $t.StartsWith('#')) {
+                    $candidates += $t.Trim('"')
+                    break
+                }
+            }
+        } catch {}
+    }
+    foreach ($candidate in $candidates) {
+        if (-not $candidate) { continue }
+        $path = $candidate
+        try {
+            if (-not [System.IO.Path]::IsPathRooted($path)) { $path = Join-Path $ScriptDir $path }
+            if (Test-Path -LiteralPath $path -PathType Leaf) { return (Resolve-Path -LiteralPath $path).Path }
+        } catch {}
+    }
+    return ''
+}
+
+function Show-LauncherVideoIntro {
+    param([string]$Path, [bool]$ConSonido = $true)
+    if (-not $Path) { return $false }
+
+    $form = $null
+    $elementHost = $null
+    $media = $null
+    $videoRoot = $null
+    $videoProgress = $null
+    $videoPercent = $null
+    $videoTip = $null
+    $total = 20000
+    if ($env:LARPCITY_INTRO_MS) {
+        try {
+            $ms = [int]$env:LARPCITY_INTRO_MS
+            if ($ms -ge 500 -and $ms -le 20000) { $total = $ms }
+        } catch {}
+    }
+    try {
+        Add-Type -AssemblyName PresentationCore -ErrorAction Stop
+        Add-Type -AssemblyName PresentationFramework -ErrorAction Stop
+        Add-Type -AssemblyName WindowsBase -ErrorAction Stop
+        Add-Type -AssemblyName WindowsFormsIntegration -ErrorAction Stop
+
+        $form = New-Object System.Windows.Forms.Form
+        $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+        $form.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
+        $form.ClientSize = New-Object System.Drawing.Size(900, 500)
+        $form.BackColor = [System.Drawing.Color]::Black
+        $form.ShowInTaskbar = $false
+        $form.TopMost = $true
+        $form.KeyPreview = $true
+        $form.Cursor = [System.Windows.Forms.Cursors]::Hand
+
+        $media = New-Object System.Windows.Controls.MediaElement
+        $media.LoadedBehavior = [System.Windows.Controls.MediaState]::Manual
+        $media.UnloadedBehavior = [System.Windows.Controls.MediaState]::Stop
+        $media.Stretch = [System.Windows.Media.Stretch]::UniformToFill
+        $media.IsMuted = -not $ConSonido
+        $media.Volume = 0.45
+        $media.Source = New-Object System.Uri($Path)
+        $media.Add_MediaEnded({ $script:wsIntroVideoEnded = $true })
+        $media.Add_MouseDown({ $script:wsIntroSkip = $true })
+        $media.Add_KeyDown({ $script:wsIntroSkip = $true })
+
+        $videoRoot = New-Object System.Windows.Controls.Grid
+        $videoRoot.Background = [System.Windows.Media.Brushes]::Black
+        [void]$videoRoot.Children.Add($media)
+
+        $videoOverlay = New-Object System.Windows.Controls.Grid
+        $videoOverlay.IsHitTestVisible = $false
+        $videoBar = New-Object System.Windows.Controls.Border
+        $videoBar.Height = 88
+        $videoBar.VerticalAlignment = [System.Windows.VerticalAlignment]::Bottom
+        $videoBar.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Stretch
+        $videoBar.Background = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(220, 7, 4, 9))
+
+        $videoStack = New-Object System.Windows.Controls.StackPanel
+        $videoStack.Margin = New-Object System.Windows.Thickness(26, 10, 26, 9)
+        $videoHead = New-Object System.Windows.Controls.StackPanel
+        $videoHead.Orientation = [System.Windows.Controls.Orientation]::Horizontal
+
+        $videoLoading = New-Object System.Windows.Controls.TextBlock
+        $videoLoading.Text = ((T 'CARGANDO') + ' INTRO')
+        $videoLoading.Foreground = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(245, 255, 248, 252))
+        $videoLoading.FontFamily = New-Object System.Windows.Media.FontFamily('Segoe UI')
+        $videoLoading.FontSize = 12
+        $videoLoading.FontWeight = [System.Windows.FontWeights]::Bold
+
+        $videoPercent = New-Object System.Windows.Controls.TextBlock
+        $videoPercent.Text = '0%'
+        $videoPercent.Foreground = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(255, 255, 46, 136))
+        $videoPercent.FontFamily = New-Object System.Windows.Media.FontFamily('Segoe UI')
+        $videoPercent.FontSize = 11
+        $videoPercent.FontWeight = [System.Windows.FontWeights]::Bold
+        $videoPercent.Margin = New-Object System.Windows.Thickness(12, 0, 0, 0)
+        [void]$videoHead.Children.Add($videoLoading)
+        [void]$videoHead.Children.Add($videoPercent)
+
+        $videoProgress = New-Object System.Windows.Controls.ProgressBar
+        $videoProgress.Minimum = 0
+        $videoProgress.Maximum = 100
+        $videoProgress.Value = 0
+        $videoProgress.Height = 4
+        $videoProgress.Margin = New-Object System.Windows.Thickness(0, 7, 0, 6)
+        $videoProgress.Background = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(150, 58, 16, 40))
+        $videoProgress.Foreground = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(255, 255, 46, 136))
+
+        $videoTip = New-Object System.Windows.Controls.TextBlock
+        $videoTip.Foreground = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(220, 245, 232, 240))
+        $videoTip.FontFamily = New-Object System.Windows.Media.FontFamily('Segoe UI')
+        $videoTip.FontSize = 10
+        $videoTip.TextTrimming = [System.Windows.TextTrimming]::CharacterEllipsis
+        $videoTip.Text = ((T 'CONSEJO: ') + (T 'F8 abre el menu de WorldSmith dentro del juego.'))
+
+        [void]$videoStack.Children.Add($videoHead)
+        [void]$videoStack.Children.Add($videoProgress)
+        [void]$videoStack.Children.Add($videoTip)
+        $videoBar.Child = $videoStack
+        [void]$videoOverlay.Children.Add($videoBar)
+        [void]$videoRoot.Children.Add($videoOverlay)
+
+        $elementHost = New-Object System.Windows.Forms.Integration.ElementHost
+        $elementHost.Dock = [System.Windows.Forms.DockStyle]::Fill
+        $elementHost.BackColor = [System.Drawing.Color]::Black
+        $elementHost.Child = $videoRoot
+        $elementHost.Add_Click({ $script:wsIntroSkip = $true })
+        $form.Controls.Add($elementHost)
+        $form.Add_Click({ $script:wsIntroSkip = $true })
+        $form.Add_KeyDown({ $script:wsIntroSkip = $true })
+        $form.Add_FormClosed({ $script:wsIntroSkip = $true })
+
+        $script:wsIntroSkip = $false
+        $script:wsIntroVideoEnded = $false
+        $form.Show()
+        try {
+            [void][LarpWin]::ShowWindow($form.Handle, 5)
+            [void][LarpWin]::SetForegroundWindow($form.Handle)
+        } catch {}
+        $form.Activate()
+        [System.Windows.Forms.Application]::DoEvents()
+        $media.Play()
+
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        $videoTips = @(
+            (T 'F8 abre el menu de WorldSmith dentro del juego.'),
+            (T 'F6 ejecuta la opcion marcada en el menu.'),
+            (T 'El vestuario nuevo esta en Clothes y en Tactical.')
+        )
+        while (-not $form.IsDisposed) {
+            if ($script:wsIntroSkip -or $script:wsIntroVideoEnded) { break }
+            $elapsed = $sw.Elapsed.TotalMilliseconds
+            if ($elapsed -ge $total) { break }
+            $progress = [Math]::Min(100.0, [Math]::Max(0.0, ($elapsed / $total) * 100.0))
+            $videoProgress.Value = $progress
+            $videoPercent.Text = ('{0}%' -f [int][Math]::Round($progress))
+            $tipIndex = [int]([Math]::Floor($elapsed / 5000)) % $videoTips.Count
+            $videoTip.Text = ((T 'CONSEJO: ') + $videoTips[$tipIndex])
+            $form.Refresh()
+            [System.Windows.Forms.Application]::DoEvents()
+            Start-Sleep -Milliseconds 15
+        }
+        return $true
+    } catch {
+        try {
+            [System.IO.File]::WriteAllText(
+                (Join-Path ([System.IO.Path]::GetTempPath()) 'larpcity-intro-video.txt'),
+                (($_ | Out-String) + "`n" + $_.ScriptStackTrace))
+        } catch {}
+        return $false
+    } finally {
+        try { if ($media) { $media.Stop() } } catch {}
+        try { if ($media) { $media.Close() } } catch {}
+        try { if ($form -and -not $form.IsDisposed) { $form.Close() } } catch {}
+        try { if ($elementHost) { $elementHost.Dispose() } } catch {}
+        try { if ($form) { $form.Dispose() } } catch {}
+        $videoRoot = $null
+        $videoProgress = $null
+        $videoPercent = $null
+        $videoTip = $null
+        $script:wsIntroVideoEnded = $false
+    }
+}
+
 function Show-LauncherIntro {
     param([bool]$ConSonido = $true)
     if ($env:LARPCITY_INTRO_SONIDO -eq '0') { $ConSonido = $false }
+    $introVideoPath = Get-IntroVideoPath
+    if ($introVideoPath) {
+        if (Show-LauncherVideoIntro -Path $introVideoPath -ConSonido:$ConSonido) { return }
+    }
 
     $W = 900
     $H = 500
