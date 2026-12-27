@@ -8,12 +8,16 @@
 
 param([switch]$Historial, [switch]$Diagnostico, [switch]$Graficos, [switch]$SinIntro, [switch]$SinNovedades)
 
-$script:LauncherVersion = '1.10.0'
+$script:LauncherVersion = '1.11.0'
 $script:PublishedIntroVideoUrl = 'https://raw.githubusercontent.com/emilianochiny/larpcity-launcher/main/intro-video.mp4'
 $script:PublishedIntroVideoSha256 = '74C1386B5A2542CDF679705704A3FA338CA8772FA1B77EBBDF2D891A139A1E1F'
 
 # Novedades que se muestran una vez al estrenar una version del launcher.
 $script:LauncherNovedades = [ordered]@{
+    '1.11.0' = @(
+        'La intro con video vuelve a reproducirse en la instalación y en modo portable: video de 20 segundos con su música, barra de progreso y tips.',
+        'Usa el video local de intro-video.txt o, si no hay, descarga una vez el MP4 público y verifica su SHA-256. La canción local opcional sigue disponible para la intro animada.'
+    )
     '1.10.0' = @(
         'La recuperación segura detecta cierres conocidos de VODKA en los logs y reintenta una sola vez en modo diagnóstico.',
         'El intento queda registrado, no toca saves y si vuelve a fallar se detiene sin repetir el ciclo.'
@@ -61,6 +65,10 @@ $script:LauncherNovedades = [ordered]@{
     )
 }
 $script:LauncherNovedadesEn = [ordered]@{
+    '1.11.0' = @(
+        'The video intro plays again in the installed and portable launcher: 20-second video with its music, progress bar and tips.',
+        'It uses the local video from intro-video.txt or, if missing, downloads the public MP4 once and verifies its SHA-256. The optional local song is still available for the animated intro.'
+    )
     '1.10.0' = @(
         'Safe recovery detects known VODKA exits in the logs and retries once in diagnostic mode.',
         'The attempt is recorded, never touches saves, and stops without looping if it fails again.'
@@ -2305,36 +2313,70 @@ function Draw-TrackedText {
     return $total
 }
 
-function Get-IntroAudioPath {
-    $candidates = @()
-    $envAudio = [Environment]::GetEnvironmentVariable('LARPCITY_INTRO_AUDIO')
-    if ($envAudio) { $candidates += $envAudio.Trim().Trim('"') }
-    $marker = Join-Path $ScriptDir 'intro-audio.txt'
-    if (Test-Path -LiteralPath $marker -PathType Leaf) {
-        try {
-            foreach ($line in [System.IO.File]::ReadAllLines($marker)) {
-                $t = $line.Trim()
-                if ($t -and -not $t.StartsWith('#')) {
-                    $candidates += $t.Trim('"')
-                    break
+function Get-IntroMarkerValue {
+    param([string]$FileName)
+    $dirs = @($ScriptDir)
+    if ($Root -and ($Root -ne $ScriptDir)) { $dirs += $Root }
+    $values = New-Object System.Collections.ArrayList
+    foreach ($dir in $dirs) {
+        $marker = Join-Path $dir $FileName
+        if (Test-Path -LiteralPath $marker -PathType Leaf) {
+            try {
+                foreach ($line in [System.IO.File]::ReadAllLines($marker)) {
+                    $t = $line.Trim()
+                    if ($t -and -not $t.StartsWith('#')) {
+                        [void]$values.Add([pscustomobject]@{ Value = $t.Trim('"'); BaseDir = $dir })
+                        break
+                    }
                 }
-            }
-        } catch {}
+            } catch {}
+        }
     }
-    foreach ($candidate in $candidates) {
-        if (-not $candidate) { continue }
-        $path = $candidate
+    return $values
+}
+
+function Resolve-IntroLocalFile {
+    param([System.Collections.ArrayList]$Entries)
+    foreach ($entry in $Entries) {
+        if (-not $entry.Value) { continue }
+        $path = $entry.Value
         try {
-            if (-not [System.IO.Path]::IsPathRooted($path)) { $path = Join-Path $ScriptDir $path }
+            if (-not [System.IO.Path]::IsPathRooted($path)) { $path = Join-Path $entry.BaseDir $path }
             if (Test-Path -LiteralPath $path -PathType Leaf) { return (Resolve-Path -LiteralPath $path).Path }
         } catch {}
     }
+    return ''
+}
+
+function Get-IntroAudioPath {
+    # Canción local opcional para la intro animada (sin video):
+    # intro-audio.txt junto al launcher o en la carpeta del juego, o
+    # LARPCITY_INTRO_AUDIO. Nunca se publica ni se sube al repositorio.
+    $entries = New-Object System.Collections.ArrayList
+    $envAudio = [Environment]::GetEnvironmentVariable('LARPCITY_INTRO_AUDIO')
+    if ($envAudio) { [void]$entries.Add([pscustomobject]@{ Value = $envAudio.Trim().Trim('"'); BaseDir = $ScriptDir }) }
+    foreach ($entry in (Get-IntroMarkerValue -FileName 'intro-audio.txt')) { [void]$entries.Add($entry) }
+    return (Resolve-IntroLocalFile -Entries $entries)
+}
+
+function Get-IntroVideoPath {
+    # Video de la intro: LARPCITY_INTRO_VIDEO o intro-video.txt (junto al
+    # launcher o en la carpeta del juego); si no hay, intro-video.mp4 local y,
+    # por último, el MP4 público descargado una vez con verificación SHA-256.
+    $entries = New-Object System.Collections.ArrayList
+    $envVideo = [Environment]::GetEnvironmentVariable('LARPCITY_INTRO_VIDEO')
+    if ($envVideo) { [void]$entries.Add([pscustomobject]@{ Value = $envVideo.Trim().Trim('"'); BaseDir = $ScriptDir }) }
+    foreach ($entry in (Get-IntroMarkerValue -FileName 'intro-video.txt')) { [void]$entries.Add($entry) }
+    $localVideo = Resolve-IntroLocalFile -Entries $entries
+    if ($localVideo) { return $localVideo }
 
     $defaultVideo = Join-Path $ScriptDir 'intro-video.mp4'
     if (Test-Path -LiteralPath $defaultVideo -PathType Leaf) { return (Resolve-Path -LiteralPath $defaultVideo).Path }
+    if ($Root -and ($Root -ne $ScriptDir)) {
+        $rootVideo = Join-Path $Root 'intro-video.mp4'
+        if (Test-Path -LiteralPath $rootVideo -PathType Leaf) { return (Resolve-Path -LiteralPath $rootVideo).Path }
+    }
 
-    # El video público se descarga solo si no hay uno local. Se verifica antes
-    # de moverlo a la carpeta del launcher y, si falla, se usa la intro normal.
     $tempVideo = Join-Path ([System.IO.Path]::GetTempPath()) ('larpcity-intro-' + [Guid]::NewGuid().ToString('N') + '.mp4')
     try {
         try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
@@ -2345,33 +2387,6 @@ function Get-IntroAudioPath {
         return (Resolve-Path -LiteralPath $defaultVideo).Path
     } catch {
         Remove-Item -LiteralPath $tempVideo -Force -ErrorAction SilentlyContinue
-    }
-    return ''
-}
-
-function Get-IntroVideoPath {
-    $candidates = @()
-    $envVideo = [Environment]::GetEnvironmentVariable('LARPCITY_INTRO_VIDEO')
-    if ($envVideo) { $candidates += $envVideo.Trim().Trim('"') }
-    $marker = Join-Path $ScriptDir 'intro-video.txt'
-    if (Test-Path -LiteralPath $marker -PathType Leaf) {
-        try {
-            foreach ($line in [System.IO.File]::ReadAllLines($marker)) {
-                $t = $line.Trim()
-                if ($t -and -not $t.StartsWith('#')) {
-                    $candidates += $t.Trim('"')
-                    break
-                }
-            }
-        } catch {}
-    }
-    foreach ($candidate in $candidates) {
-        if (-not $candidate) { continue }
-        $path = $candidate
-        try {
-            if (-not [System.IO.Path]::IsPathRooted($path)) { $path = Join-Path $ScriptDir $path }
-            if (Test-Path -LiteralPath $path -PathType Leaf) { return (Resolve-Path -LiteralPath $path).Path }
-        } catch {}
     }
     return ''
 }

@@ -31,7 +31,7 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 
 ## Publicación
 
-- Versión publicada: **v1.10.0**.
+- Versión publicada: **v1.11.0**.
 - `update.json` es el manifiesto que usa el autoactualizador.
 - `LarpCity Launcher.ps1`, `.cmd` y `.vbs` son los archivos del launcher;
   `Instalar LarpCity Launcher.exe` es el instalador que los copia.
@@ -45,13 +45,17 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
   no redistribuye DLLs de terceros.
 - En **Sistema** muestra el estado real de FSR, FSR Frame Generation, DLSS y
   DLSS Frame Generation para esa instalación.
-- La intro acepta una canción local opcional mediante `intro-audio.txt` o
-  `LARPCITY_INTRO_AUDIO` y dura 20 segundos cuando encuentra ese archivo.
-  El repositorio no incluye música protegida por copyright.
-- La intro también acepta un video local mediante `intro-video.txt` o
-  `LARPCITY_INTRO_VIDEO`. Muestra barra de progreso, porcentaje y tips
-  rotativos. Si no hay un video local, v1.9.9 descarga el MP4 público
-  autorizado y verifica su SHA-256 antes de usarlo.
+- Al abrir, la intro reproduce el video autorizado de 20 segundos con su
+  música, barra de progreso, porcentaje y tips rotativos. Si no hay video
+  local, descarga una vez el MP4 público y verifica su SHA-256 antes de
+  usarlo; si falla, usa la intro animada.
+- La intro acepta un video local opcional mediante `intro-video.txt` o
+  `LARPCITY_INTRO_VIDEO` (junto al launcher o en la carpeta del juego).
+  El video debe ser propio o tener permiso de uso.
+- La intro animada acepta una canción local opcional mediante
+  `intro-audio.txt` o `LARPCITY_INTRO_AUDIO` y dura 20 segundos cuando
+  encuentra ese archivo. El repositorio no incluye música protegida por
+  copyright.
 - El MP4 de intro publicado contiene la música autorizada; no se distribuye
   el MP3 separado.
 - Si VODKA se cierra con una firma conocida, el launcher analiza los logs,

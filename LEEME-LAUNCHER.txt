@@ -1,4 +1,4 @@
-﻿VODKA/LARP Launcher AMD/NVIDIA - v1.10.0
+﻿VODKA/LARP Launcher AMD/NVIDIA - v1.11.0
 =======================================
 
 Launcher para LarpCity v1.3.x (probado con 1.3.0 y 1.3.1) y GTA 6 con VODKA.
@@ -96,26 +96,30 @@ VODKA DIAGNOSTICS AND RECOVERY
   files are not edited. Reading historical reports does not schedule a trial.
 
 INTRO DE ARRANQUE
-- Al abrir aparece la intro GTA 6 X VODKA: horizonte nocturno, palmeras,
-  carretera neón, luces en movimiento y título en dos niveles con halo.
-  Incluye un sting sintetizado de unos 3 segundos por defecto.
-- Si existe intro-audio.txt junto al launcher, usa el primer tramo de la
-  canción indicada y extiende la intro a 20 segundos. También se puede usar
-  la variable LARPCITY_INTRO_AUDIO con una ruta absoluta.
-- El audio opcional es local: no se copia al repositorio ni al manifiesto
-  público. Usá únicamente una canción propia o con permiso.
-- Si existe intro-video.txt junto al launcher, reproduce el video local
-  indicado durante la intro. También se puede usar LARPCITY_INTRO_VIDEO con
-  una ruta absoluta. El video debe ser propio o tener permiso de uso.
-- Si no hay un video local, v1.9.9 descarga una vez el MP4 público autorizado,
-  verifica su SHA-256 y lo guarda como intro-video.mp4.
-- La intro de video muestra barra de progreso, porcentaje y tips rotativos.
+- Al abrir aparece la intro GTA 6 X VODKA con el video autorizado de 20
+  segundos y su música, barra de progreso, porcentaje y tips rotativos.
+- Si existe intro-video.txt junto al launcher o en la carpeta del juego,
+  reproduce el video local indicado. También se puede usar
+  LARPCITY_INTRO_VIDEO con una ruta absoluta. El video debe ser propio o
+  tener permiso de uso.
+- Si no hay un video local, v1.11.0 busca intro-video.mp4 o descarga una vez
+  el MP4 público autorizado, verifica su SHA-256 y lo guarda como
+  intro-video.mp4.
 - El paquete público incluye el video autorizado de esta intro; no incluye
   el MP3 separado porque la música ya está dentro del MP4.
-- La intro tiene barra de carga y se puede saltar; no comprueba archivos ni
-  bloquea el juego.
-- Se puede saltar con un clic, con cualquier tecla o manteniendo SHIFT
-  mientras se abre el launcher.
+- Si la intro no puede usar el video (por ejemplo, sin internet la primera
+  vez), muestra la intro animada GTA 6 X VODKA: horizonte nocturno, palmeras,
+  carretera neón y título en dos niveles con halo.
+- En la intro animada, si existe intro-audio.txt junto al launcher o en la
+  carpeta del juego, usa el primer tramo de la canción indicada y extiende la
+  intro a 20 segundos. También se puede usar LARPCITY_INTRO_AUDIO con una
+  ruta absoluta. Sin canción local usa un sting sintetizado de unos 3
+  segundos.
+- El audio local opcional es local: no se copia al repositorio ni al
+  manifiesto público. Usá únicamente una canción propia o con permiso.
+- La intro se puede saltar con un clic, con cualquier tecla o manteniendo
+  SHIFT mientras se abre el launcher; no comprueba archivos ni bloquea el
+  juego.
 - Para abrirla sin sonido, define LARPCITY_INTRO_SONIDO=0 antes de lanzar.
 - Los modos -Graficos y -Historial abren directamente, sin intro.
 - Para lanzarlo sin intro desde PowerShell:
@@ -283,9 +287,7 @@ SI ALGO FALLA
 - "Sin margen de 8 ms": es un aviso, no impide jugar.
 
 VERSIÓN
-- Launcher v1.9.4 AMD/NVIDIA (edición visual renovada).
-- Se mantiene la versión 1.9.4 a pedido del usuario e incluye las mejoras
-  de intro y las correcciones de animación desarrolladas posteriormente.
+- Launcher v1.11.0 AMD/NVIDIA (edición visual renovada).
 - Portadas neón de LarpCity y GTA 6 X VODKA, tarjetas con bordes suaves,
   menú seleccionado en verde y botones con iluminación progresiva,
   respuesta al pulsar y foco visible para teclado.
@@ -305,6 +307,11 @@ VERSIÓN
   cuando encuentra intro-audio.txt o LARPCITY_INTRO_AUDIO.
 - Novedad v1.9.8: la intro acepta video local opcional mediante
   intro-video.txt o LARPCITY_INTRO_VIDEO, con barra de progreso y tips.
+- Novedad v1.11.0: la intro con video y música vuelve a reproducirse en la
+  instalación y en modo portable; usa el video local o descarga el MP4
+  público verificado y, si no puede, muestra la intro animada.
+- Novedad v1.10.0: recuperación segura automática de una sola prueba para
+  firmas conocidas de VODKA, con informe y logs, sin tocar saves.
 - Novedad v1.9.9: el intro público de 20 segundos se descarga una vez con
   verificación SHA-256 si la instalación no tiene un video local.
 - Novedad v1.9.3: launcher bilingüe Español/English. La primera vez usa
