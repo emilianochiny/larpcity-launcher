@@ -1,15 +1,18 @@
-﻿VODKA/LARP Launcher AMD/NVIDIA - v1.11.0
+﻿VODKA/LARP Launcher AMD/NVIDIA - v1.12.0
 =======================================
 
 Launcher para LarpCity v1.3.x (probado con 1.3.0 y 1.3.1) y GTA 6 con VODKA.
 Funciona con builds AMD y NVIDIA.
-No incluye el juego: hace falta una instalación propia de LarpCity.
+No incluye el juego: LarpCity y GTA 6 son instalaciones propias.
+El launcher también puede abrirse sin LarpCity para usar la página
+GTA 6 · VODKA.
 Tampoco incluye saves, ajustes, caché ni el historial de otra persona:
 solo el launcher y esta guía.
 
 REQUISITOS
 - Windows 10 u 11.
-- LarpCity instalado. La carpeta principal debe contener Larp\bin\launch.ps1.
+- LarpCity instalado para usar la página Jugar (opcional si solo usarás
+  GTA 6 · VODKA).
 - PowerShell 5.1 (viene con Windows).
 
 INSTALACIÓN
@@ -21,9 +24,10 @@ Opción A - instalador (recomendada para compartir)
 3. El instalador no pide permisos de administrador: instala el launcher en
    %LOCALAPPDATA%\LarpCityLauncher\app, crea los accesos directos en el
    Escritorio y en el menú Inicio, y lo abre al terminar.
-4. La primera vez, si no detecta LarpCity, pide la carpeta principal del
-   juego (la que contiene la carpeta Larp) y la recuerda en game-root.txt.
-   No modifica el juego, los saves ni los mods.
+4. Si LarpCity está instalado, lo detecta solo junto al launcher o desde
+   game-root.txt. Si no está instalado, el launcher abre igual y no pide
+   copiar ni elegir una carpeta Larp. La página GTA 6 · VODKA sigue
+   disponible.
 5. Para desinstalar el launcher, usa "Desinstalar VODKA LARP Launcher" en
    el menú Inicio o en Aplicaciones instaladas. Conserva game-root.txt y
    los backups.
@@ -32,18 +36,22 @@ Opción B - paquete completo (sin instalador)
 1. Descomprime el ZIP en una carpeta temporal o en la carpeta principal de
    LarpCity (la que contiene la carpeta Larp).
 2. Abre LarpCity Launcher.vbs (o LarpCity Launcher.cmd). Si el paquete quedó
-   aparte del juego, el launcher pide la carpeta principal de LarpCity.
+   aparte del juego, el launcher abre igual; solo Jugar LarpCity necesita
+   que exista una instalación con Larp\bin\launch.ps1.
 3. Para un acceso directo manual: clic derecho en LarpCity Launcher.vbs >
    Enviar a > Escritorio (crear acceso directo).
 
 El instalador es la forma recomendada de compartir el launcher; el paquete
 completo no necesita instalación. Si Windows bloquea el ZIP: clic derecho >
 Propiedades > Desbloquear.
-Si el launcher no encuentra la carpeta, comprueba que existe
-Larp\bin\launch.ps1 dentro de la carpeta que elegiste.
+Si el launcher no encuentra LarpCity, podés usar igualmente GTA 6 · VODKA.
+Para jugar LarpCity, comprobá que exista Larp\bin\launch.ps1.
 
 PRIMER USO
 - El launcher detecta solo el perfil de LarpCity (Larp\data\<ID>).
+- Si no hay LarpCity, la página Jugar muestra que falta el juego y la
+  página GTA 6 · VODKA funciona de manera independiente. No se copia nada
+  al repositorio ni a una carpeta Larp.
 - BROWSE: elige la carpeta de GTA 6 Xbox, la que contiene
   game_scarlett_master.exe.
 - Idioma: la primera vez usa el idioma de Windows (español si está en
@@ -227,6 +235,10 @@ GTA 6 Y VODKA
 - La página GTA 6 · VODKA sirve para jugar GTA 6 con VODKA: detecta la
   carpeta de VODKA y la del juego, muestra la versión instalada, el perfil
   activo y si hay procesos abiertos.
+- No hace falta tener LarpCity para usar esta página. Si VODKA todavía no
+  está instalado, elegí Instalar VODKA; después elegí la carpeta de GTA 6
+  que contiene game_scarlett_master.exe. El launcher guarda esa ruta en su
+  propia carpeta de datos de usuario.
 - JUGAR GTA 6 (VODKA) abre el juego con la configuración actual de VODKA
   (launcher-config.json y el perfil activo), con los mismos argumentos y
   entorno que VODKA Launcher. No cambia opciones, saves ni datos del juego.
@@ -279,15 +291,15 @@ TECLAS
 
 SI ALGO FALLA
 - "No se encontro LarpCity": vuelve a abrir el launcher y elige la carpeta
-  principal de LarpCity (la que contiene Larp), o coloca el launcher junto
-  a la carpeta Larp.
+  principal de LarpCity (la que contiene Larp) solo si querés jugar
+  LarpCity. El launcher abre igual para usar GTA 6 · VODKA.
 - "Falta elegir la carpeta de GTA 6 Xbox": pulsa BROWSE.
 - "WorldSmith no instalado": el launcher avisa, pero puedes jugar;
   WorldSmith es opcional.
 - "Sin margen de 8 ms": es un aviso, no impide jugar.
 
 VERSIÓN
-- Launcher v1.11.0 AMD/NVIDIA (edición visual renovada).
+- Launcher v1.12.0 AMD/NVIDIA (edición visual renovada).
 - Portadas neón de LarpCity y GTA 6 X VODKA, tarjetas con bordes suaves,
   menú seleccionado en verde y botones con iluminación progresiva,
   respuesta al pulsar y foco visible para teclado.
@@ -298,6 +310,9 @@ VERSIÓN
   animado en la barra lateral. Evita animaciones en sesiones de
   Escritorio remoto.
 - Incluye auto-actualización con firma SHA256 y backup previo.
+- Novedad v1.12.0: el launcher abre sin LarpCity; GTA 6 · VODKA se puede
+  instalar, actualizar y configurar de forma independiente. No copia
+  archivos a ninguna carpeta Larp ni pide esa carpeta al iniciar.
 - Novedad v1.9.5: botón "Traer partidas" en Partidas. Detecta
   data\<ID>\saves de otra instalación o una carpeta saves elegida, respalda
   el destino y copia los saves al launcher nuevo sin borrar el origen.

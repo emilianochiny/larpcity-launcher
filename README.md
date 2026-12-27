@@ -10,9 +10,11 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 - Al ejecutarlo instala el launcher en `%LOCALAPPDATA%\LarpCityLauncher\app`,
   crea accesos directos en el Escritorio y en el menú Inicio, y lo abre al
   terminar.
-- La primera vez, si no detecta LarpCity, pide la carpeta principal del juego
-  (la que contiene `Larp`) y la recuerda en `game-root.txt`.
-- **No instala VODKA ni el juego solo:** entrá a **GTA 6 · VODKA** y tocá
+- Si LarpCity está instalado, lo detecta junto al launcher o desde
+  `game-root.txt`. Si no está instalado, el launcher abre igual y permite
+  usar la página **GTA 6 · VODKA**; no pide copiar ni elegir una carpeta
+  `Larp`.
+- **No instala GTA 6 solo:** entrá a **GTA 6 · VODKA** y tocá
   **Instalar VODKA**; si ya lo tenés, usá **Actualizar / reparar VODKA**.
   Actualizar o reparar conserva mods y saves, y hace backup antes de copiar.
 - El instalador no incluye el juego, saves, mods, caché, logs ni DLLs de
@@ -31,12 +33,16 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 
 ## Publicación
 
-- Versión publicada: **v1.11.0**.
+- Versión publicada: **v1.12.0**.
 - `update.json` es el manifiesto que usa el autoactualizador.
 - `LarpCity Launcher.ps1`, `.cmd` y `.vbs` son los archivos del launcher;
   `Instalar LarpCity Launcher.exe` es el instalador que los copia.
 - El modo VODKA consulta el release público de `emilianochiny/lumen-runtime-local`.
 - Las descargas de VODKA requieren `vodka-win64.zip` y `SHA256SUMS.txt`, con verificación SHA-256 y backup antes de reemplazar archivos.
+- LarpCity no es necesario para abrir el launcher ni para instalar/actualizar
+  VODKA. Para jugar GTA 6, VODKA necesita que configures la carpeta que
+  contiene `game_scarlett_master.exe`; para jugar LarpCity sí necesitás
+  instalar LarpCity aparte.
 - En **Partidas → Traer partidas** podés seleccionar una instalación anterior
   o una carpeta `saves`; el launcher respalda primero los saves actuales y
   copia los nuevos sin borrar el origen.

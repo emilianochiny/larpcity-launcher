@@ -8,12 +8,16 @@
 
 param([switch]$Historial, [switch]$Diagnostico, [switch]$Graficos, [switch]$SinIntro, [switch]$SinNovedades)
 
-$script:LauncherVersion = '1.11.0'
+$script:LauncherVersion = '1.12.0'
 $script:PublishedIntroVideoUrl = 'https://raw.githubusercontent.com/emilianochiny/larpcity-launcher/main/intro-video.mp4'
 $script:PublishedIntroVideoSha256 = '74C1386B5A2542CDF679705704A3FA338CA8772FA1B77EBBDF2D891A139A1E1F'
 
 # Novedades que se muestran una vez al estrenar una version del launcher.
 $script:LauncherNovedades = [ordered]@{
+    '1.12.0' = @(
+        'El launcher ahora abre aunque no tengas LarpCity instalado. La página GTA 6 · VODKA queda disponible para instalar, actualizar y configurar VODKA por separado.',
+        'Si falta LarpCity, solo se desactiva el botón de jugar LarpCity; el launcher no copia archivos a ninguna carpeta Larp ni vuelve a pedir esa carpeta al iniciar.'
+    )
     '1.11.0' = @(
         'La intro con video vuelve a reproducirse en la instalación y en modo portable: video de 20 segundos con su música, barra de progreso y tips.',
         'Usa el video local de intro-video.txt o, si no hay, descarga una vez el MP4 público y verifica su SHA-256. La canción local opcional sigue disponible para la intro animada.'
@@ -65,6 +69,10 @@ $script:LauncherNovedades = [ordered]@{
     )
 }
 $script:LauncherNovedadesEn = [ordered]@{
+    '1.12.0' = @(
+        'The launcher now opens even when LarpCity is not installed. The GTA 6 · VODKA page remains available to install, update and configure VODKA separately.',
+        'When LarpCity is missing, only the LarpCity play button is disabled; the launcher does not copy files into any Larp folder or ask for that folder at startup.'
+    )
     '1.11.0' = @(
         'The video intro plays again in the installed and portable launcher: 20-second video with its music, progress bar and tips.',
         'It uses the local video from intro-video.txt or, if missing, downloads the public MP4 once and verifies its SHA-256. The optional local song is still available for the animated intro.'
@@ -926,6 +934,21 @@ function Resolve-LarpCityRoot {
             } catch {}
         }
     }
+    $searchBases = @('C:\Games')
+    if ($ScriptDir) {
+        try { $searchBases += (Split-Path -Parent $ScriptDir) } catch {}
+    }
+    $seenBases = @{}
+    foreach ($base in $searchBases) {
+        if (-not $base -or $seenBases.ContainsKey(([string]$base).ToLowerInvariant())) { continue }
+        $seenBases[([string]$base).ToLowerInvariant()] = $true
+        if (-not (Test-Path -LiteralPath $base -PathType Container)) { continue }
+        try {
+            foreach ($d in @(Get-ChildItem -LiteralPath $base -Directory -Filter 'LarpCity*' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)) {
+                [void]$candidates.Add($d.FullName)
+            }
+        } catch {}
+    }
     foreach ($c in $candidates) {
         if ($c -and (Test-Path -LiteralPath (Join-Path $c 'Larp\bin\launch.ps1'))) {
             try { return (Resolve-Path -LiteralPath $c).Path } catch { return $c }
@@ -939,30 +962,20 @@ if (-not $ScriptDir) {
     try { $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path } catch {}
 }
 $Root = Resolve-LarpCityRoot -ScriptDir $ScriptDir
-if (-not $Root -and -not ($Historial -or $Diagnostico)) {
-    $dlgRoot = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dlgRoot.Description = (T 'Selecciona la carpeta principal de LarpCity (debe contener la carpeta Larp).')
-    $dlgRoot.ShowNewFolderButton = $false
-    if ($dlgRoot.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-        $picked = $dlgRoot.SelectedPath
-        if (Test-Path -LiteralPath (Join-Path $picked 'Larp\bin\launch.ps1')) {
-            $Root = $picked
-            try {
-                [System.IO.File]::WriteAllText((Join-Path $ScriptDir 'game-root.txt'), $Root + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding($false)))
-            } catch {}
-        }
-    }
+$script:HasLarpCity = [bool]$Root
+if ($Root) { $Root = (Resolve-Path -LiteralPath $Root).Path }
+
+# El launcher puede vivir solo. Cuando no hay LarpCity, los paths de la
+# interfaz apuntan a un subdirectorio que no se crea automáticamente; así las
+# funciones de lectura devuelven vacío sin escribir nada en el repositorio ni
+# pedir/copiar una instalación de LarpCity. VODKA usa su propio root.
+$script:LauncherDataRoot = if ($env:LOCALAPPDATA) {
+    Join-Path $env:LOCALAPPDATA 'LarpCityLauncher\data'
+} else {
+    Join-Path $ScriptDir '.launcher-data'
 }
-if (-not $Root) {
-    if ($Historial -or $Diagnostico) {
-        [Console]::Error.WriteLine((T 'ERROR: no se encontro LarpCity. Ejecuta INSTALAR.cmd o coloca el launcher junto a la carpeta Larp.'))
-        exit 1
-    }
-    [System.Windows.Forms.MessageBox]::Show((T 'No se encontro LarpCity. Coloca el launcher en la carpeta del juego (junto a Larp) o ejecuta INSTALAR.cmd y selecciona esa carpeta.'), 'LarpCity Launcher') | Out-Null
-    exit 1
-}
-$Root       = (Resolve-Path -LiteralPath $Root).Path
-$LarpDir    = Join-Path $Root 'Larp'
+$pathRoot = if ($Root) { $Root } else { Join-Path $script:LauncherDataRoot 'no-larpcity' }
+$LarpDir = Join-Path $pathRoot 'Larp'
 
 # Version real del juego, leida de Larp\BUILD.txt (v1.3.1-amd-rc.4, v1.3.1-rc.4...).
 $GameVersion = 'v1.3.0'
@@ -1046,17 +1059,17 @@ $WsSettings = Join-Path $WsDir 'settings.txt'
 $WsDll      = Join-Path $WsDir 'worldsmith_core.dll'
 $Weapons    = Join-Path $WsDir 'weapons.txt'
 $Vehicles   = Join-Path $WsDir 'vehicles.txt'
-$Backups    = Join-Path $Root 'backups'
-$Diagnostics = Join-Path $Root 'diagnosticos'
-$HistoryCsv = Join-Path $Root 'historial-sesiones.csv'
-$Leeme      = Join-Path $Root 'LEEME-LAUNCHER.txt'
+$Backups    = Join-Path $pathRoot 'backups'
+$Diagnostics = Join-Path $pathRoot 'diagnosticos'
+$HistoryCsv = Join-Path $pathRoot 'historial-sesiones.csv'
+$Leeme      = if ($Root) { Join-Path $Root 'LEEME-LAUNCHER.txt' } else { Join-Path $ScriptDir 'LEEME-LAUNCHER.txt' }
 if (-not (Test-Path -LiteralPath $Leeme)) {
     $pkgLeeme = Join-Path $ScriptDir 'LEEME-LAUNCHER.txt'
     if (Test-Path -LiteralPath $pkgLeeme) { $Leeme = $pkgLeeme }
-    elseif (Test-Path -LiteralPath (Join-Path $Root 'LEEME-PRUEBA.txt')) { $Leeme = Join-Path $Root 'LEEME-PRUEBA.txt' }
+    elseif ($Root -and (Test-Path -LiteralPath (Join-Path $Root 'LEEME-PRUEBA.txt'))) { $Leeme = Join-Path $Root 'LEEME-PRUEBA.txt' }
 }
 $LarpExe    = Join-Path $LarpDir 'bin\larp.exe'
-$GameDirTxt = Join-Path $LarpDir 'game-dir.txt'
+$GameDirTxt = if ($Root) { Join-Path $LarpDir 'game-dir.txt' } else { Join-Path $script:LauncherDataRoot 'game-dir.txt' }
 
 # Runtime de escalado / generacion de fotogramas que trae el juego.
 $DlssDll    = Join-Path $LarpDir 'bin\dlss\nvngx_dlss.dll'
@@ -1686,6 +1699,62 @@ function Open-SettingsFile {
         return
     }
     Start-Process -FilePath 'notepad.exe' -ArgumentList "`"$Settings`""
+}
+
+function Require-LarpCity {
+    if ($script:HasLarpCity -and (Test-Path -LiteralPath $LaunchPs1 -PathType Leaf)) { return $true }
+    [System.Windows.Forms.MessageBox]::Show(
+        $form,
+        (T 'LarpCity no esta instalado o no fue encontrado.`n`nEste launcher puede abrirse igual para usar GTA 6 · VODKA. Para jugar LarpCity, instala el juego y luego vuelve a abrir el launcher.'),
+        'LarpCity Launcher',
+        [System.Windows.Forms.MessageBoxButtons]::OK,
+        [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
+    return $false
+}
+
+function Select-LarpCityFolder {
+    if (Get-GameProcess) {
+        [System.Windows.Forms.MessageBox]::Show($form, (T 'Cierra LarpCity antes de cambiar su carpeta.'), 'LarpCity Launcher') | Out-Null
+        return
+    }
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = (T 'Elige la carpeta principal de LarpCity (debe contener Larp\bin\launch.ps1).')
+    $dlg.ShowNewFolderButton = $false
+    if ($Root -and (Test-Path -LiteralPath $Root -PathType Container)) { $dlg.SelectedPath = $Root }
+    if ($dlg.ShowDialog($form) -ne [System.Windows.Forms.DialogResult]::OK) { return }
+    $picked = $dlg.SelectedPath
+    if (-not (Test-Path -LiteralPath (Join-Path $picked 'Larp\bin\launch.ps1') -PathType Leaf)) {
+        $hits = @()
+        try {
+            $hits = @(Get-ChildItem -LiteralPath $picked -Directory -ErrorAction SilentlyContinue |
+                Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'Larp\bin\launch.ps1') })
+        } catch {}
+        if ($hits.Count -eq 1) { $picked = $hits[0].FullName }
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $picked 'Larp\bin\launch.ps1') -PathType Leaf)) {
+        [System.Windows.Forms.MessageBox]::Show(
+            $form,
+            (T 'Esa carpeta no contiene Larp\bin\launch.ps1. Elegi la carpeta principal de LarpCity, no la carpeta Larp.'),
+            'LarpCity Launcher') | Out-Null
+        return
+    }
+    try {
+        $full = ([System.IO.Path]::GetFullPath($picked)).TrimEnd('\')
+        [System.IO.File]::WriteAllText(
+            (Join-Path $ScriptDir 'game-root.txt'),
+            $full + [Environment]::NewLine,
+            (New-Object System.Text.UTF8Encoding($false)))
+        [System.Windows.Forms.MessageBox]::Show(
+            $form,
+            (T 'Carpeta de LarpCity guardada:`n`n{0}`n`nEl launcher se reiniciara para cargarla.' $full),
+            'LarpCity Launcher') | Out-Null
+        Restart-Launcher -SkipIntro
+    } catch {
+        [System.Windows.Forms.MessageBox]::Show(
+            $form,
+            (T 'No se pudo guardar game-root.txt:`n{0}' $_.Exception.Message),
+            'LarpCity Launcher') | Out-Null
+    }
 }
 
 function Select-GameFolder {
@@ -4201,7 +4270,7 @@ function Start-VodkaGame {
         return
     }
     if (-not $s.GameOk) {
-        [System.Windows.Forms.MessageBox]::Show($form, (T "No se encontro game_scarlett_master.exe.`n`nElige la carpeta de GTA 6 en la pagina Jugar (LarpCity) o abre VODKA Launcher y configura la carpeta del juego."), (T 'LarpCity - VODKA')) | Out-Null
+        [System.Windows.Forms.MessageBox]::Show($form, (T "No se encontro game_scarlett_master.exe.`n`nElige la carpeta de GTA 6 desde BROWSE en Jugar o configurala en VODKA Launcher."), (T 'LarpCity - VODKA')) | Out-Null
         return
     }
     if (-not $s.Config) {
@@ -5968,11 +6037,12 @@ $cardPerf.Controls.Add((New-Label -Text 'El launcher no cambia estos valores por
 
 $cardFolders = New-ShellCard -Title 'CARPETAS Y ARCHIVOS' -X 616 -Y 16 -W 276 -H 306
 $pgSettings.Controls.Add($cardFolders)
-$btnBrowseSettings = New-Button -Text 'Cambiar carpeta del juego' -X 16 -Y 44 -W 244 -H 40 -Back '#212121' -Fore '#F0F0F0' -Size 10.5 -Hover '#2C2C2C'
+$btnBrowseSettings = New-Button -Text 'Cambiar carpeta GTA 6' -X 16 -Y 44 -W 244 -H 40 -Back '#212121' -Fore '#F0F0F0' -Size 10.5 -Hover '#2C2C2C'
 $btnLogs = New-Button -Text 'Abrir carpeta de logs' -X 16 -Y 94 -W 244 -H 40 -Back '#212121' -Fore '#F0F0F0' -Size 10.5 -Hover '#2C2C2C'
 $btnLeeme = New-Button -Text 'Abrir LEEME' -X 16 -Y 144 -W 244 -H 40 -Back '#212121' -Fore '#F0F0F0' -Size 10.5 -Hover '#2C2C2C'
-$cardFolders.Controls.AddRange(@($btnBrowseSettings, $btnLogs, $btnLeeme))
-$cardFolders.Controls.Add((New-Label -Text 'BROWSE solo cambia game-dir.txt. Los logs son de solo lectura.' -X 16 -Y 200 -W 244 -H 64 -Size 9 -Color '#8C8C8C'))
+$btnBrowseSettingsLarp = New-Button -Text 'Cambiar carpeta LarpCity' -X 16 -Y 194 -W 244 -H 40 -Back '#212121' -Fore '#F0F0F0' -Size 10.5 -Hover '#2C2C2C'
+$cardFolders.Controls.AddRange(@($btnBrowseSettings, $btnLogs, $btnLeeme, $btnBrowseSettingsLarp))
+$cardFolders.Controls.Add((New-Label -Text 'BROWSE cambia la carpeta de GTA 6. La otra opción cambia LarpCity. Los logs son de solo lectura.' -X 16 -Y 242 -W 244 -H 48 -Size 8.5 -Color '#8C8C8C'))
 
 $cardNote = New-ShellCard -Title 'IMPORTANTE' -X 616 -Y 338 -W 276 -H 156
 $pgSettings.Controls.Add($cardNote)
@@ -6377,11 +6447,13 @@ function Update-All {
         $script:lblCrash.Text = $crashTxt
 
         # checks
-        $okCore = (Test-Path -LiteralPath $LarpExe) -and (Test-Path -LiteralPath $LaunchPs1)
+        $okCore = $script:HasLarpCity -and (Test-Path -LiteralPath $LarpExe) -and (Test-Path -LiteralPath $LaunchPs1)
         $okGameDir = ($script:GameExe -and (Test-Path -LiteralPath $script:GameExe))
         $okWs = Test-Path -LiteralPath $WsDll
         $okFiles = $okCore -and $okGameDir -and $okWs
-        if ($okCore -and $okGameDir -and $okWs) {
+        if (-not $script:HasLarpCity) {
+            Set-Check 0 'warn' 'LarpCity no esta instalado · el launcher sigue disponible para GTA 6 · VODKA'
+        } elseif ($okCore -and $okGameDir -and $okWs) {
             Set-Check 0 'ok' 'Archivos del juego y WorldSmith presentes'
         } elseif (-not $okCore) {
             Set-Check 0 'err' 'Faltan archivos del juego (larp.exe / launch.ps1)'
@@ -6548,7 +6620,29 @@ function Update-All {
             $script:lblSideState.Text = (T 'Juego cerrado')
             $script:lblSideState.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#D8D8D8')
             $script:lblSideDetail.Text = (T 'launcher v{0} · {1}' $script:LauncherVersion $GameVersion)
-            $script:lblFooter.Text = (T 'No toca saves ni caché. Gráficos escribe settings.ini y BROWSE game-dir.txt, siempre con backup.')
+            $script:lblFooter.Text = if ($script:HasLarpCity) {
+                (T 'No toca saves ni caché. Gráficos escribe settings.ini y BROWSE game-dir.txt, siempre con backup.')
+            } else {
+                (T 'LarpCity no esta instalado. Usa la pagina GTA 6 · VODKA para instalar o actualizar VODKA por separado.')
+            }
+        }
+
+        if (-not $script:HasLarpCity) {
+            foreach ($pb in @($script:playBtn, $script:playBtnPage)) {
+                $pb.Text = (T 'LARPCITY NO INSTALADO')
+                $pb.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#242424')
+                $pb.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#8C8C8C')
+                $pb.FlatAppearance.MouseOverBackColor = [System.Drawing.ColorTranslator]::FromHtml('#242424')
+                $pb.Enabled = $false
+            }
+            $script:lblPill.Text = [char]0x25CF + (T '  LARPCITY NO INSTALADO')
+            $script:lblPill.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#3A2E14')
+            $script:lblPill.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#FFC857')
+            $script:lblStatus.Text = (T 'LarpCity no instalado')
+            $script:lblStatusDetail.Text = (T 'Puedes usar GTA 6 · VODKA sin LarpCity')
+            $script:lblSideState.Text = (T 'Sin LarpCity')
+            $script:lblSideState.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#FFC857')
+            $script:lblSideDetail.Text = (T 'launcher v{0} · GTA 6 · VODKA disponible' $script:LauncherVersion)
         }
 
         try { Update-VodkaProcess } catch {}
@@ -8830,6 +8924,7 @@ function Restart-Launcher {
 # ---------------------------------------------------------------- events
 
 $script:playBtn.Add_Click({
+    if (-not (Require-LarpCity)) { return }
     $g = Get-GameProcess
     if ($g) { Show-GameWindow -Game $g; return }
     if ($script:launching) { return }
@@ -8850,6 +8945,7 @@ $script:playBtnPage.Add_Click({ $script:playBtn.PerformClick() })
 $btnReview.Add_Click({ $script:nvHeapCache = $null; Update-All })
 $btnReviewSystem.Add_Click({ $script:nvHeapCache = $null; Update-All })
 $btnBrowseSettings.Add_Click({ Select-GameFolder })
+$btnBrowseSettingsLarp.Add_Click({ Select-LarpCityFolder })
 $script:btnGraphics.Add_Click({ Show-GraphicsSafe })
 $script:lblNvPill.Add_Click({ Invoke-NvNoticeAction })
 $script:btnBrowse.Add_Click({ Select-GameFolder })
