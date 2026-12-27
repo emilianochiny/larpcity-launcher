@@ -37,7 +37,7 @@ VIAddVersionKey /LANG=3082 "Comments" "Instalador para el usuario actual. No req
 !define MUI_UNICON "app.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "${APP_NAME} ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Instala el launcher VODKA/LARP en tu carpeta de usuario.$\r$\n$\r$\nNo necesita permisos de administrador y no modifica el juego, los saves ni los mods.$\r$\n$\r$\nAl terminar lo vas a poder abrir desde el acceso directo del Escritorio o del menú Inicio.$\r$\n$\r$\nLa primera vez, si no detecta LarpCity, te va a pedir la carpeta principal del juego."
+!define MUI_WELCOMEPAGE_TEXT "Instala el launcher VODKA/LARP en tu carpeta de usuario.$\r$\n$\r$\nNo necesita permisos de administrador y no modifica el juego, los saves ni los mods.$\r$\n$\r$\nAl terminar lo vas a poder abrir desde el acceso directo del Escritorio o del menú Inicio.$\r$\n$\r$\nSi no tenés LarpCity, el launcher igual abre la página GTA 6 · VODKA."
 !define MUI_FINISHPAGE_TITLE "Instalación completa"
 !define MUI_FINISHPAGE_TEXT "${APP_NAME} ${VERSION} quedó instalado.$\r$\n$\r$\nUsá el acceso directo del Escritorio o del menú Inicio para abrirlo.$\r$\n$\r$\nNo incluye GTA 6, LarpCity ni VODKA: para instalar o actualizar VODKA entrá a GTA 6 · VODKA dentro del launcher."
 !define MUI_FINISHPAGE_RUN
@@ -49,6 +49,7 @@ VIAddVersionKey /LANG=3082 "Comments" "Instalador para el usuario actual. No req
 !define MUI_UNFINISHPAGE_NOAUTOCLOSE
 
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_LICENSE "LICENSE"
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -68,6 +69,7 @@ Section "Launcher" SecLauncher
   File "LarpCity Launcher.vbs"
   File "update-source.txt"
   File "LEEME-LAUNCHER.txt"
+  File "LICENSE"
   File "/oname=LarpCityLauncher.ico" "app.ico"
 
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
@@ -101,6 +103,7 @@ Section "Uninstall"
   Delete "$INSTDIR\app\LarpCity Launcher.vbs"
   Delete "$INSTDIR\app\update-source.txt"
   Delete "$INSTDIR\app\LEEME-LAUNCHER.txt"
+  Delete "$INSTDIR\app\LICENSE"
   Delete "$INSTDIR\app\LarpCityLauncher.ico"
   RMDir "$INSTDIR\app"
   Delete "$INSTDIR\Desinstalar.exe"

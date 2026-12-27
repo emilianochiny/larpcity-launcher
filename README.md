@@ -7,6 +7,9 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 - **Descarga directa:** [`Instalar LarpCity Launcher.exe`](https://github.com/emilianochiny/larpcity-launcher/raw/refs/heads/main/Instalar%20LarpCity%20Launcher.exe).
   Es un instalador nativo de Windows para el usuario actual (no pide
   permisos de administrador).
+- El instalador incorpora la licencia MIT (`LICENSE`) y la muestra antes de
+  instalar. La licencia cubre el código y la documentación originales, no
+  LarpCity, GTA 6, el video/audio de intro ni componentes de terceros.
 - Al ejecutarlo instala el launcher en `%LOCALAPPDATA%\LarpCityLauncher\app`,
   crea accesos directos en el Escritorio y en el menú Inicio, y lo abre al
   terminar.

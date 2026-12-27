@@ -30,6 +30,7 @@ $packageFiles = @(
 )
 $sumFiles = @(
     'README.md',
+    'LICENSE',
     'LarpCity Launcher.ps1',
     'LarpCity Launcher.cmd',
     'LarpCity Launcher.vbs',

@@ -53,7 +53,8 @@ $packageFiles = @(
     'LarpCity Launcher.cmd',
     'LarpCity Launcher.vbs',
     'update-source.txt',
-    'LEEME-LAUNCHER.txt'
+    'LEEME-LAUNCHER.txt',
+    'LICENSE'
 )
 foreach ($name in $packageFiles) {
     if (-not (Test-Path -LiteralPath (Join-Path $Root $name) -PathType Leaf)) {
