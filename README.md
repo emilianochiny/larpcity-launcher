@@ -4,15 +4,9 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 
 ## Descarga y uso
 
-- **Descarga alternativa sin instalador:** [`VODKA-LARP-Launcher-codigo.zip`](https://github.com/emilianochiny/larpcity-launcher/raw/refs/heads/main/VODKA-LARP-Launcher-codigo.zip).
-  Incluye el launcher, los scripts de inicio, la guía y `LICENSE`; no contiene
-  un `.exe`. Descomprimí el ZIP y ejecutá `LarpCity Launcher.cmd` o `.vbs`.
-  No requiere LarpCity para abrir la página **GTA 6 · VODKA**.
 - **Descarga directa:** [`Instalar LarpCity Launcher.exe`](https://github.com/emilianochiny/larpcity-launcher/raw/refs/heads/main/Instalar%20LarpCity%20Launcher.exe).
   Es un instalador nativo de Windows para el usuario actual (no pide
-  permisos de administrador). **Defender ha detectado esta versión como
-  `Trojan:Win32/Wacatac.H!ml` al descargarla**; no la ejecutes ni desactives
-  la protección para permitirla. Está pendiente de revisión.
+  permisos de administrador).
 - Al ejecutarlo instala el launcher en `%LOCALAPPDATA%\LarpCityLauncher\app`,
   crea accesos directos en el Escritorio y en el menú Inicio, y lo abre al
   terminar.
@@ -30,10 +24,9 @@ Launcher personalizado para LarpCity v1.3.x y GTA 6 con VODKA.
 - También se mantienen `LarpCity Launcher.cmd` y `LarpCity Launcher.vbs` para
   el paquete completo sin instalador (`LarpCity Launcher.ps1`, `.cmd`, `.vbs`,
   `update-source.txt` y esta guía).
-- Una licencia de código abierto y el SHA-256 no equivalen a una firma digital
-  de confianza ni descartan una detección antivirus. La licencia MIT de `LICENSE`
-  cubre únicamente el código y la documentación originales, **no** el video,
-  su audio, marcas, juegos ni componentes de terceros.
+- Windows puede avisar con SmartScreen porque el instalador no tiene firma
+  comercial. Comprobá el SHA-256 contra `SHA256SUMS.txt` y elegí
+  **Más información → Ejecutar de todas formas** solo si coincide.
 - Para compilar el instalador de nuevo desde el código público (requiere
   NSIS 3.x):
   `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-launcher-installer.ps1`
