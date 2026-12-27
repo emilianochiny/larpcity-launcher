@@ -30,6 +30,8 @@ $packageFiles = @(
 )
 $sumFiles = @(
     'README.md',
+    'LICENSE',
+    'VODKA-LARP-Launcher-codigo.zip',
     'LarpCity Launcher.ps1',
     'LarpCity Launcher.cmd',
     'LarpCity Launcher.vbs',
@@ -47,6 +49,41 @@ foreach ($name in @($sumFiles + 'SHA256SUMS.txt')) {
         Fail "falta $name"
     }
 }
+
+$sourceFiles = @(
+    'LarpCity Launcher.ps1',
+    'LarpCity Launcher.cmd',
+    'LarpCity Launcher.vbs',
+    'LEEME-LAUNCHER.txt',
+    'update-source.txt',
+    'LICENSE'
+)
+Add-Type -AssemblyName System.IO.Compression
+$zipPath = Join-Path $Root 'VODKA-LARP-Launcher-codigo.zip'
+$zipStream = [System.IO.File]::OpenRead($zipPath)
+try {
+    $zip = New-Object System.IO.Compression.ZipArchive($zipStream, [System.IO.Compression.ZipArchiveMode]::Read)
+    try {
+        $entries = @($zip.Entries)
+        if ($entries.Count -ne $sourceFiles.Count) { Fail 'el ZIP de código tiene archivos inesperados' }
+        foreach ($name in $sourceFiles) {
+            $entry = $zip.GetEntry($name)
+            if (-not $entry) { Fail "el ZIP de código no contiene $name" }
+            $stream = $entry.Open()
+            $memory = New-Object System.IO.MemoryStream
+            try {
+                $stream.CopyTo($memory)
+                $actual = Get-Sha256Bytes -Bytes $memory.ToArray()
+            } finally {
+                $memory.Dispose()
+                $stream.Dispose()
+            }
+            if ($actual -ne (Get-Sha256File -Path (Join-Path $Root $name))) {
+                Fail "el ZIP de código no coincide con $name"
+            }
+        }
+    } finally { $zip.Dispose() }
+} finally { $zipStream.Dispose() }
 
 foreach ($source in @('scripts\build-launcher-installer.ps1', 'scripts\launcher-installer\installer.nsi', 'scripts\launcher-installer\app.ico')) {
     if (-not (Test-Path -LiteralPath (Join-Path $Root $source) -PathType Leaf)) {
