@@ -33,7 +33,7 @@ $sumFiles = @(
     'LarpCity Launcher.ps1',
     'LarpCity Launcher.cmd',
     'LarpCity Launcher.vbs',
-    'LarpCity Launcher.exe',
+    'Instalar LarpCity Launcher.exe',
     'LEEME-LAUNCHER.txt',
     'update.json',
     'update-source.txt',
@@ -48,21 +48,21 @@ foreach ($name in @($sumFiles + 'SHA256SUMS.txt')) {
     }
 }
 
-foreach ($source in @('scripts\build-launcher-exe.ps1', 'scripts\launcher-exe\Program.cs', 'scripts\launcher-exe\app.manifest')) {
+foreach ($source in @('scripts\build-launcher-installer.ps1', 'scripts\launcher-installer\installer.nsi', 'scripts\launcher-installer\app.ico')) {
     if (-not (Test-Path -LiteralPath (Join-Path $Root $source) -PathType Leaf)) {
-        Fail "falta el codigo fuente del .exe: $source"
+        Fail "falta el codigo fuente del instalador: $source"
     }
 }
 
-$exePath = Join-Path $Root 'LarpCity Launcher.exe'
-$exeBytes = [System.IO.File]::ReadAllBytes($exePath)
-if ($exeBytes.Length -lt 0x100 -or $exeBytes[0] -ne 0x4D -or $exeBytes[1] -ne 0x5A) {
-    Fail 'LarpCity Launcher.exe no es un ejecutable PE valido'
+$installerPath = Join-Path $Root 'Instalar LarpCity Launcher.exe'
+$installerBytes = [System.IO.File]::ReadAllBytes($installerPath)
+if ($installerBytes.Length -lt 0x100 -or $installerBytes[0] -ne 0x4D -or $installerBytes[1] -ne 0x5A) {
+    Fail 'Instalar LarpCity Launcher.exe no es un ejecutable PE valido'
 }
-$peOffset = [BitConverter]::ToInt32($exeBytes, 0x3C)
-$subsystem = [BitConverter]::ToUInt16($exeBytes, $peOffset + 0x5C)
+$peOffset = [BitConverter]::ToInt32($installerBytes, 0x3C)
+$subsystem = [BitConverter]::ToUInt16($installerBytes, $peOffset + 0x5C)
 if ($subsystem -ne 2) {
-    Fail "LarpCity Launcher.exe no es una aplicacion Windows GUI (subsystem $subsystem)"
+    Fail "Instalar LarpCity Launcher.exe no es una aplicacion Windows GUI (subsystem $subsystem)"
 }
 
 $launcherPath = Join-Path $Root $launcherName
@@ -126,4 +126,4 @@ if ($sourceUrl -notmatch '^https://raw\.githubusercontent\.com/emilianochiny/lar
     Fail 'update-source.txt no apunta al update.json público de main'
 }
 
-Write-Host "OK: launcher v$launcherVersion, launcher .exe, manifiesto firmado y SHA256SUMS verificados."
+Write-Host "OK: launcher v$launcherVersion, instalador .exe, manifiesto firmado y SHA256SUMS verificados."

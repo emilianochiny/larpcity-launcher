@@ -13,29 +13,32 @@ REQUISITOS
 - PowerShell 5.1 (viene con Windows).
 
 INSTALACIÓN
-Opción A - un solo archivo (recomendada para compartir)
-1. Descarga LarpCity Launcher.exe.
+Opción A - instalador (recomendada para compartir)
+1. Descarga Instalar LarpCity Launcher.exe.
 2. Doble clic. Si Windows muestra SmartScreen, comprueba el SHA-256 contra
    SHA256SUMS.txt y elige "Más información" > "Ejecutar de todas formas"
-   solo si coincide. El .exe no tiene firma comercial.
-3. Si el .exe está junto a la carpeta Larp, la detecta solo. Si se descargó
-   suelto, la primera vez pide la carpeta principal de LarpCity (la que
-   contiene la carpeta Larp) y la recuerda en game-root.txt.
-4. El .exe lleva el launcher embebido. Si se usa suelto, guarda la copia
-   administrada en %LOCALAPPDATA%\LarpCityLauncher\app (y los backups en
-   %LOCALAPPDATA%\LarpCityLauncher\backups) para conservar las
-   actualizaciones automáticas. No modifica el juego ni los saves.
+   solo si coincide. El instalador no tiene firma comercial.
+3. El instalador no pide permisos de administrador: instala el launcher en
+   %LOCALAPPDATA%\LarpCityLauncher\app, crea los accesos directos en el
+   Escritorio y en el menú Inicio, y lo abre al terminar.
+4. La primera vez, si no detecta LarpCity, pide la carpeta principal del
+   juego (la que contiene la carpeta Larp) y la recuerda en game-root.txt.
+   No modifica el juego, los saves ni los mods.
+5. Para desinstalar el launcher, usa "Desinstalar VODKA LARP Launcher" en
+   el menú Inicio o en Aplicaciones instaladas. Conserva game-root.txt y
+   los backups.
 
-Opción B - paquete completo
+Opción B - paquete completo (sin instalador)
 1. Descomprime el ZIP en una carpeta temporal o en la carpeta principal de
    LarpCity (la que contiene la carpeta Larp).
-2. Abre LarpCity Launcher.exe (o LarpCity Launcher.cmd). Si el paquete quedó
+2. Abre LarpCity Launcher.vbs (o LarpCity Launcher.cmd). Si el paquete quedó
    aparte del juego, el launcher pide la carpeta principal de LarpCity.
-3. Para un acceso directo manual: clic derecho en LarpCity Launcher.exe >
+3. Para un acceso directo manual: clic derecho en LarpCity Launcher.vbs >
    Enviar a > Escritorio (crear acceso directo).
 
-No hace falta ningún INSTALAR.cmd: ya no existe. El .exe es el lanzador.
-Si Windows bloquea el ZIP: clic derecho > Propiedades > Desbloquear.
+El instalador es la forma recomendada de compartir el launcher; el paquete
+completo no necesita instalación. Si Windows bloquea el ZIP: clic derecho >
+Propiedades > Desbloquear.
 Si el launcher no encuentra la carpeta, comprueba que existe
 Larp\bin\launch.ps1 dentro de la carpeta que elegiste.
 
@@ -54,8 +57,9 @@ PRIMER USO
   directamente.
 - Gráficos detecta la GPU y las DLLs del juego para ofrecer solo lo que
   existe en esa instalación.
-- Si no aparece un acceso directo, abre LarpCity Launcher.exe desde la
-  carpeta del juego o crea uno manualmente (Enviar a > Escritorio).
+- Si no aparece un acceso directo, abre el launcher desde el menú Inicio o
+  ejecuta LarpCity Launcher.vbs en %LOCALAPPDATA%\LarpCityLauncher\app (o en
+  la carpeta del paquete completo).
 
 DIAGNOSTICO Y RECUPERACION DE VODKA
 - Disponible en Sistema > Diagnostico VODKA. Los informes se guardan en
@@ -133,7 +137,7 @@ ACTUALIZACIONES AUTOMATICAS
   "Cerrar". Si eliges Cerrar, abajo queda "vX lista · clic para reiniciar".
 - Si no hay internet o el enlace falla, el launcher abre igual y no cambia nada.
 - Para comprobarlo a mano, pulsa la version (abajo a la izquierda).
-- El .exe y el paquete incluyen update-source.txt; no hace falta editar nada.
+- El instalador y el paquete incluyen update-source.txt; no hace falta editar nada.
 - Si update-source.txt no tiene enlace, el launcher no busca actualizaciones.
 
 AMD Y NVIDIA
@@ -270,9 +274,9 @@ TECLAS
 - DualSense funciona directamente; gatillos adaptativos activados.
 
 SI ALGO FALLA
-- "No se encontro LarpCity": vuelve a abrir LarpCity Launcher.exe y elige
-  la carpeta principal de LarpCity (la que contiene Larp), o coloca el
-  launcher junto a la carpeta Larp.
+- "No se encontro LarpCity": vuelve a abrir el launcher y elige la carpeta
+  principal de LarpCity (la que contiene Larp), o coloca el launcher junto
+  a la carpeta Larp.
 - "Falta elegir la carpeta de GTA 6 Xbox": pulsa BROWSE.
 - "WorldSmith no instalado": el launcher avisa, pero puedes jugar;
   WorldSmith es opcional.
