@@ -13,17 +13,30 @@ REQUISITOS
 - PowerShell 5.1 (viene con Windows).
 
 INSTALACIÓN
-1. Descomprime el ZIP en una carpeta temporal.
-2. Doble clic en INSTALAR.cmd.
-3. Selecciona la carpeta principal de LarpCity (la que contiene la carpeta Larp).
-4. El instalador copia el launcher y update-source.txt, crea el acceso directo
-   "VODKA-LARP Launcher" y guarda un backup de lo anterior en
-   backups\launcher-install-FECHA.
-5. Abre el acceso directo "VODKA-LARP Launcher" del escritorio.
-   Las instalaciones antiguas pueden conservar el acceso "LarpCity Launcher".
+Opción A - un solo archivo (recomendada para compartir)
+1. Descarga LarpCity Launcher.exe.
+2. Doble clic. Si Windows muestra SmartScreen, comprueba el SHA-256 contra
+   SHA256SUMS.txt y elige "Más información" > "Ejecutar de todas formas"
+   solo si coincide. El .exe no tiene firma comercial.
+3. Si el .exe está junto a la carpeta Larp, la detecta solo. Si se descargó
+   suelto, la primera vez pide la carpeta principal de LarpCity (la que
+   contiene la carpeta Larp) y la recuerda en game-root.txt.
+4. El .exe lleva el launcher embebido. Si se usa suelto, guarda la copia
+   administrada en %LOCALAPPDATA%\LarpCityLauncher\app (y los backups en
+   %LOCALAPPDATA%\LarpCityLauncher\backups) para conservar las
+   actualizaciones automáticas. No modifica el juego ni los saves.
 
+Opción B - paquete completo
+1. Descomprime el ZIP en una carpeta temporal o en la carpeta principal de
+   LarpCity (la que contiene la carpeta Larp).
+2. Abre LarpCity Launcher.exe (o LarpCity Launcher.cmd). Si el paquete quedó
+   aparte del juego, el launcher pide la carpeta principal de LarpCity.
+3. Para un acceso directo manual: clic derecho en LarpCity Launcher.exe >
+   Enviar a > Escritorio (crear acceso directo).
+
+No hace falta ningún INSTALAR.cmd: ya no existe. El .exe es el lanzador.
 Si Windows bloquea el ZIP: clic derecho > Propiedades > Desbloquear.
-Si el instalador no encuentra la carpeta, comprueba que existe
+Si el launcher no encuentra la carpeta, comprueba que existe
 Larp\bin\launch.ps1 dentro de la carpeta que elegiste.
 
 PRIMER USO
@@ -41,8 +54,8 @@ PRIMER USO
   directamente.
 - Gráficos detecta la GPU y las DLLs del juego para ofrecer solo lo que
   existe en esa instalación.
-- Si no se crea el acceso directo, abre LarpCity Launcher.cmd desde la
-  carpeta del juego.
+- Si no aparece un acceso directo, abre LarpCity Launcher.exe desde la
+  carpeta del juego o crea uno manualmente (Enviar a > Escritorio).
 
 DIAGNOSTICO Y RECUPERACION DE VODKA
 - Disponible en Sistema > Diagnostico VODKA. Los informes se guardan en
@@ -120,7 +133,7 @@ ACTUALIZACIONES AUTOMATICAS
   "Cerrar". Si eliges Cerrar, abajo queda "vX lista · clic para reiniciar".
 - Si no hay internet o el enlace falla, el launcher abre igual y no cambia nada.
 - Para comprobarlo a mano, pulsa la version (abajo a la izquierda).
-- El instalador copia update-source.txt; no hace falta editar nada.
+- El .exe y el paquete incluyen update-source.txt; no hace falta editar nada.
 - Si update-source.txt no tiene enlace, el launcher no busca actualizaciones.
 
 AMD Y NVIDIA
@@ -257,8 +270,9 @@ TECLAS
 - DualSense funciona directamente; gatillos adaptativos activados.
 
 SI ALGO FALLA
-- "No se encontro LarpCity": ejecuta INSTALAR.cmd otra vez o coloca el
-  launcher en la carpeta del juego, junto a Larp.
+- "No se encontro LarpCity": vuelve a abrir LarpCity Launcher.exe y elige
+  la carpeta principal de LarpCity (la que contiene Larp), o coloca el
+  launcher junto a la carpeta Larp.
 - "Falta elegir la carpeta de GTA 6 Xbox": pulsa BROWSE.
 - "WorldSmith no instalado": el launcher avisa, pero puedes jugar;
   WorldSmith es opcional.

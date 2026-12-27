@@ -33,6 +33,7 @@ $sumFiles = @(
     'LarpCity Launcher.ps1',
     'LarpCity Launcher.cmd',
     'LarpCity Launcher.vbs',
+    'LarpCity Launcher.exe',
     'LEEME-LAUNCHER.txt',
     'update.json',
     'update-source.txt',
@@ -45,6 +46,23 @@ foreach ($name in @($sumFiles + 'SHA256SUMS.txt')) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
         Fail "falta $name"
     }
+}
+
+foreach ($source in @('scripts\build-launcher-exe.ps1', 'scripts\launcher-exe\Program.cs', 'scripts\launcher-exe\app.manifest')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $Root $source) -PathType Leaf)) {
+        Fail "falta el codigo fuente del .exe: $source"
+    }
+}
+
+$exePath = Join-Path $Root 'LarpCity Launcher.exe'
+$exeBytes = [System.IO.File]::ReadAllBytes($exePath)
+if ($exeBytes.Length -lt 0x100 -or $exeBytes[0] -ne 0x4D -or $exeBytes[1] -ne 0x5A) {
+    Fail 'LarpCity Launcher.exe no es un ejecutable PE valido'
+}
+$peOffset = [BitConverter]::ToInt32($exeBytes, 0x3C)
+$subsystem = [BitConverter]::ToUInt16($exeBytes, $peOffset + 0x5C)
+if ($subsystem -ne 2) {
+    Fail "LarpCity Launcher.exe no es una aplicacion Windows GUI (subsystem $subsystem)"
 }
 
 $launcherPath = Join-Path $Root $launcherName
@@ -108,4 +126,4 @@ if ($sourceUrl -notmatch '^https://raw\.githubusercontent\.com/emilianochiny/lar
     Fail 'update-source.txt no apunta al update.json público de main'
 }
 
-Write-Host "OK: launcher v$launcherVersion, manifiesto firmado y SHA256SUMS verificados."
+Write-Host "OK: launcher v$launcherVersion, launcher .exe, manifiesto firmado y SHA256SUMS verificados."
